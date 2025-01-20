@@ -1,0 +1,12 @@
+[submodule ".submodules/geochemistry_helpers"]
+	path = .submodules/geochemistry_helpers
+	url = https://github.com/St-Andrews-Isotope-Geochemistry/geostats
+[submodule ".submodules/cbsyst"]
+	path = .submodules/cbsyst
+	url = https://github.com/oscarbranson/cbsyst
+[submodule ".submodules/kgen"]
+	path = .submodules/kgen
+	url = https://github.com/PalaeoCarbonateChemistry/Kgen
+[submodule ".submodules/pymyami"]
+	path = .submodules/pymyami
+	url = https://github.com/PalaeoCarbonateChemistry/pymyami
