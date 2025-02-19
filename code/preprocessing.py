@@ -94,7 +94,7 @@ carbon_logx = numpy.arange(-50,50,0.01)
 d11B_x = numpy.arange(-50,100,0.1)
 saturation_state_x = numpy.arange(0,1000,0.01)
 epsilon_x = numpy.arange(10,50,0.01)
-number_of_samples = 111
+number_of_samples = 1111
 
 initial_dic_edges = [200,6000]
 dic_edges = [200,50000]
@@ -137,10 +137,10 @@ omega_constraints = [Sampling.Sampler(saturation_state_x,"Gaussian",(6,2),"Monte
 
 # strontium_scaling_prior = Sampling.Sampler(numpy.arange(-2,2,0.01),"Flat",(-1,1),"Monte_Carlo").normalise()
 d11Bsw_scaling_prior = Sampling.Sampler(numpy.arange(-50,50,0.01),"Flat",(-40,40),"Monte_Carlo").normalise()
-d11Bsw_scaling_initial = Sampling.Sampler(numpy.arange(-50,50,0.01),"Flat",(0.0,25.0),"Monte_Carlo").normalise()
+d11Bsw_scaling_initial = Sampling.Sampler(numpy.arange(-50,50,0.01),"Flat",(-25.0,25.0),"Monte_Carlo").normalise()
 d11Bsw_initial_initial = Sampling.Sampler(numpy.arange(-50,50,0.01),"Flat",(39.3-0.5,39.3+0.5),"Monte_Carlo").normalise()
 
-d11Bsw_scaling_jitter_sampler = Sampling.Sampler(numpy.arange(-10,10,1e-3),"Gaussian",(0,0.1),"Monte_Carlo").normalise()  
+d11Bsw_scaling_jitter_sampler = Sampling.Sampler(numpy.arange(-10,10,1e-3),"Gaussian",(0,0.5),"Monte_Carlo").normalise()  
 d11Bsw_initial_jitter_sampler = Sampling.Sampler(numpy.arange(-10,10,1e-3),"Gaussian",(0,0.1),"Monte_Carlo").normalise()
 
 d11B4_jitter_samplers = [Sampling.Sampler(numpy.arange(-1,1,0.01),"Gaussian",(0,uncertainty/20),"Monte_Carlo").normalise() for uncertainty in data["d11B4_uncertainty"].values]
