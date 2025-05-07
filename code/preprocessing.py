@@ -17,7 +17,10 @@ def calculate_d11BT_maximum(d11B4,epsilonB):
 def importData(name=None):
     import pandas
     if name.lower()=="boron":
-        data = pandas.read_excel("./data/463_511_d11B.xlsx",header=0,usecols="A:G",names=["sample","site","age","d11B_foram","d11B_foram_uncertainty","species","habitat"])
+        data = pandas.read_excel("./data/463_511_d11B.xlsx",header=0,usecols="A:H",names=["sample","site","age","d11B_foram","d11B_foram_uncertainty","species","habitat", "AlCa"])
+        data = data[data["habitat"] == "Mixed layer"]
+        data = data[data["site"] == 463]
+        data = data[data["AlCa"] <= 120]
         a = 5
     elif name.lower()=="strontium":
         data = pandas.read_excel("./data/cretaceous_SIS.xlsx",header=0,usecols="A:C",names=["age","strontium","strontium_uncertainty"])
@@ -27,8 +30,16 @@ def importData(name=None):
         magnesium_data = pandas.read_excel("./data/magnesium_combined_metrics.xlsx",header=0,sheet_name="Magnesium_Metrics",usecols="A:D",names=["age","magnesium","magnesium_low","magnesium_high"])
         data = pandas.merge(calcium_data,magnesium_data,on="age")
         data = data[(data["age"]>=50) & (data["age"]<=150)]
-        # data = pandas.read_excel("./Data/Input/Boundary_Conditions.xlsx",header=1,usecols="A,D,E,F,G,H,I",names=["age","calcium","calcium_low","calcium_high","magnesium","magnesium_low","magnesium_high"],sheet_name="Seawater_Relevant")
+        #data = pandas.read_excel("./Data/Input/Boundary_Conditions.xlsx",header=1,usecols="A,D,E,F,G,H,I",names=["age","calcium","calcium_low","calcium_high","magnesium","magnesium_low","magnesium_high"],sheet_name="Seawater_Relevant")
         a = 5
+    elif name.lower()=="temperature":
+        data = pandas.read_excel("./data/463_511_planktics_calculations.xlsx",header=0,usecols="A,C,G:J,L",names=["age","site","habitat","temperature","upper","lower","AlCa"])
+        data["uncertainty"] = (data["upper"]-data["lower"])/2
+        data = data.dropna(subset=["age","temperature"])
+        data = data[data["habitat"] == "Mixed layer"]
+        data = data[data["site"] == 463]
+        data = data[data["AlCa"] <= 120]
+
     return data
 def recombineData(data,name):
     if name.lower()=="boron":
@@ -96,12 +107,14 @@ saturation_state_x = numpy.arange(0,1000,0.01)
 epsilon_x = numpy.arange(10,50,0.01)
 number_of_samples = 1111
 
-initial_dic_edges = [200,6000]
-dic_edges = [200,50000]
+initial_dic_edges = [1000,2500]
+
+dic_edges = [1000,2500]
 
 
 # Load the data
 data = getData("boron")
+temperature_data = getData("temperature")
 
 # epsilon = 27.2
 epsilon_distribution_1 = Sampling.Distribution(epsilon_x,"Gaussian",(27.2,0.3)).normalise()
@@ -127,11 +140,12 @@ data["d11B4_uncertainty"] = data["d11B_foram_uncertainty"]
 # Uncertainty for d11B4 is at 2std, so half it
 d11B4_priors = [Sampling.Sampler(d11B_x,"Gaussian",(d11B4,d11B4_uncertainty/2),"Monte_Carlo",location=age).normalise() for age,d11B4,d11B4_uncertainty in zip(data["age"].values,data["d11B4"].values,data["d11B4_uncertainty"].values,strict=True)]
 # d11B4_priors[11] = Sampling.Sampler(d11B_x,"Flat",(data["d11B4"][11]-data["d11B4_uncertainty"][11],data["d11B4"][11]+data["d11B4_uncertainty"][11]),"Monte_Carlo",location=data["age"][11]).normalise()
-pH_prior = [Sampling.Distribution(pH_x,"Gaussian",(7.5,1)).normalise()]
+pH_prior = [Sampling.Distribution(pH_x,"Gaussian",(7.8,1)).normalise()]
 co2_prior = [Sampling.Distribution(carbon_x,"Flat",(30,8000)).normalise()]
 dic_prior = [Sampling.Sampler(carbon_x,"Flat",(dic_edges[0],dic_edges[1]),"Monte_Carlo").normalise()]
 omega_prior = [Sampling.Sampler(saturation_state_x,"Gaussian",(6,2),"Monte_Carlo").normalise()]
 omega_limit_prior = [Sampling.Sampler(saturation_state_x,"Flat",(1,12),"Monte_Carlo").normalise()]
+alkalinity_prior = [Sampling.Distribution(carbon_x,"Flat",(1000,10000)).normalise()]
 
 omega_constraints = [Sampling.Sampler(saturation_state_x,"Gaussian",(6,2),"Monte_Carlo",location=age).normalise() for age in data["age"].values]
 
@@ -139,6 +153,12 @@ omega_constraints = [Sampling.Sampler(saturation_state_x,"Gaussian",(6,2),"Monte
 d11Bsw_scaling_prior = Sampling.Sampler(numpy.arange(-50,50,0.01),"Flat",(-40,40),"Monte_Carlo").normalise()
 d11Bsw_scaling_initial = Sampling.Sampler(numpy.arange(-50,50,0.01),"Flat",(-25.0,25.0),"Monte_Carlo").normalise()
 d11Bsw_initial_initial = Sampling.Sampler(numpy.arange(-50,50,0.01),"Flat",(39.3-0.5,39.3+0.5),"Monte_Carlo").normalise()
+#d11Bsw_initial_initial = Sampling.Sampler(
+#    numpy.arange(-50, 50, 0.01),  # Possible range of values
+#    "Flat",                        # Uniform probability distribution
+#    (39.45 - 0.4, 39.45 + 0.4),    # New bounds: (39.05 to 39.85)
+#    "Monte_Carlo"                  
+#).normalise()
 
 d11Bsw_scaling_jitter_sampler = Sampling.Sampler(numpy.arange(-10,10,1e-3),"Gaussian",(0,0.5),"Monte_Carlo").normalise()  
 d11Bsw_initial_jitter_sampler = Sampling.Sampler(numpy.arange(-10,10,1e-3),"Gaussian",(0,0.1),"Monte_Carlo").normalise()
@@ -149,9 +169,18 @@ pH_seed_jitter = [numpy.array([0.1]*len(group)) for group in interpolation_ages]
 calcium_seed_jitter = [numpy.array([0.1]*len(group)) for group in interpolation_ages]
 magnesium_seed_jitter = [numpy.array([0.1]*len(group)) for group in interpolation_ages]
 omega_seed_jitter = [numpy.array([0.1]*len(group)) for group in interpolation_ages]
+temperature_seed_jitter = [numpy.array([0.1]*len(group)) for group in interpolation_ages]
+
+#initial_dic_initial = Sampling.Sampler(
+#    numpy.arange(0, 10000, 10), "Flat", (2000 - 50, 2000 + 50), "Monte_Carlo"
+#).normalise()
 
 initial_dic_sampler = [Sampling.Sampler(carbon_x,"Flat",(initial_dic_edges[0],initial_dic_edges[1]),"Monte_Carlo").normalise()]
 initial_dic_jitter_sampler = [Sampling.Sampler(numpy.arange(-1e4,1e4,10),"Gaussian",(0,50),"Monte_Carlo").normalise()]
 
 dic_fraction_sampler = [Sampling.Sampler(numpy.arange(-5,5,0.01),"Flat",(-1,1),"Monte_Carlo").normalise()]
 dic_fraction_jitter_sampler = [Sampling.Sampler(numpy.arange(-5,5,1e-3),"Gaussian",(0,0.05),"Monte_Carlo").normalise()]
+
+
+
+print('End')

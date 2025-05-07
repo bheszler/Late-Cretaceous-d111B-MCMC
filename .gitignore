@@ -2,3 +2,8 @@
 data/
 test.png
 **/__pycache__/
+figures/
+code/.DS_Store
+code/plot_2.py
+code/plot_ESS.py
+code/climate_sensitivity.py    

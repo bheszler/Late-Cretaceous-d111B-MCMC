@@ -17,17 +17,32 @@ equally_spaced_ages = numpy.arange(101.0,66.0,-0.1)
 # Load data from Excel file
 data = pandas.read_excel('./data/463_511_d11B.xlsx')
 
+# Load temperature data from Excel file #####Comment out######
+#temperature_data = pandas.read_excel('./data/463_511_planktics_calculations.xlsx', usecols=["Age", "TEX86 Linear Temp"])
+# Merge temperature data with the main data based on the Age column
+#data = pandas.merge(data, temperature_data, left_on="age", right_on="Age", how="left")# Extract the temperature column
+#temperature = data["TEX86 Linear Temp"].values
+
+# Print the first few rows to verify
+print(data.head())
+
+
 strontium_gp = makeStrontiumGP()
 normalised_strontium_gp = generateNormalisedStrontium()
 
 strontium_shapes = normalised_strontium_gp.means
 
+temperature_constraints = [Sampling.Distribution(preprocessing.temperature_x,"Gaussian",(temperature,uncertainty),location=location).normalise() for temperature,uncertainty,location in zip(preprocessing.temperature_data["temperature"].values,preprocessing.temperature_data["uncertainty"].values,preprocessing.temperature_data["age"].values,strict=True)]
+temperature_gp,temperature_mean_gp = GaussianProcess().constrain(constraints=temperature_constraints).removeLocalMean(fraction=(1,1))
+temperature_gp = temperature_gp.setKernel("rbf",(5,10),specified_mean=0).query(preprocessing.interpolation_ages).addLocalMean(temperature_mean_gp)
 
-# 35 at 65, 45 at 100
-temperature_gradient = (45-35)/(100-65)
-temperature_intercept = 35-temperature_gradient*65
-temperature_function = lambda age: temperature_gradient*age+temperature_intercept
-temperature = [temperature_function(age) for age in preprocessing.interpolation_ages]
+
+# 35 at 65, 45 at 100 ####comment back if other doesn't work####
+#temperature_gradient = (45-35)/(100-65)
+#temperature_intercept = 35-temperature_gradient*65
+#temperature_function = lambda age: temperature_gradient*age+temperature_intercept
+#temperature = [temperature_function(age) for age in preprocessing.interpolation_ages]
+
 # temperature_uncertainty = temperature+1.0
 # temperature_constraints = [Sampling.Distribution(preprocessing.temperature_x,"Gaussian",(temperature,uncertainty),location=location).normalise() for temperature,uncertainty,location in zip(temperature,temperature_uncertainty,preprocessing.data["age"].values,strict=True)]
 # temperature_gp,temperature_mean_gp = GaussianProcess().constrain(constraints=temperature_constraints).removeLocalMean(fraction=(1,1))
@@ -46,6 +61,7 @@ dic_prior = preprocessing.dic_prior
 omega_prior = preprocessing.omega_prior
 omega_limit_prior = preprocessing.omega_limit_prior
 omega_constraints = preprocessing.omega_constraints
+alkalinity_prior = preprocessing.alkalinity_prior
 
 d11Bsw_initial_jitter_sampler = preprocessing.d11Bsw_initial_jitter_sampler
 d11Bsw_scaling_jitter_sampler = preprocessing.d11Bsw_scaling_jitter_sampler
@@ -83,6 +99,8 @@ def getInitialSample():
     markov_chain = Sampling.MarkovChain()
     initial_sample = Sampling.MarkovChainSample()
     while True:
+        temperature_seed = temperature_gp.generateSeed()
+        temperature = temperature_gp.getSamples(1,seed=temperature_seed).samples
         calcium_seed = calcium_gp.generateSeed()
         calcium_sample = calcium_gp.getSamples(1,seed=calcium_seed).samples
         magnesium_seed = magnesium_gp.generateSeed()
@@ -138,7 +156,7 @@ def getInitialSample():
 
         # Put the constraints into a two stage Gaussian process (removing very long term fluctuations and prescribed smoothness for remainder)
         pH_gp = (GaussianProcess().constrain(pH_constraints)
-                                       .setKernel("rbf",(0.1,3),specified_mean=numpy.mean(pH_values))
+                                       .setKernel("rbf",(0.1,4),specified_mean=numpy.mean(pH_values))
                                        .query(preprocessing.interpolation_ages))
         
         # Generate a seed and use it to draw samples
@@ -203,6 +221,7 @@ def getInitialSample():
         dic = [csys["DIC"]*1e6 for csys in csys_variable_dic]
         co2 = [csys["pCO2"]*1e6 for csys in csys_variable_dic]
         omega_out = [csys["OmegaC"] for csys in csys_variable_dic]
+        alkalinity = [csys["TA"] for csys in csys_variable_dic]
 
         print("Saturation state: "+str(numpy.min(omega_sample[-1])) +","+ str(omega_sample[0][0][0]) +","+ str(numpy.max(omega_sample[-1])))
         print("CO2: "+str(numpy.min(co2[-1][0])) +","+ str(co2[0][0]) +","+ str(numpy.max(co2[-1][0])))
@@ -215,9 +234,10 @@ def getInitialSample():
         pH_probability = pH_prior[0].getProbability(pH[0])
         dic_probability = dic_prior[0].getProbability(dic[-1]) 
         co2_probability = co2_prior[0].getProbability(co2[-1])
+        alkalinity_probability = alkalinity_prior[0].getProbability(alkalinity[-1])
 
         # Reject the sample if any are 0
-        if any(dic_probability==0) or any(pH_probability==0) or any(co2_probability==0):
+        if any(dic_probability==0) or any(pH_probability==0) or any(co2_probability==0) or any(alkalinity_probability==0):
             continue
 
         # Also processing at temperature=25 degrees to eliminate site specific temperature effect
@@ -282,7 +302,9 @@ def getInitialSample():
                                         .addField("magnesium",magnesium_to_store,precision=2)
                                         .addField("magnesium_seed",magnesium_seed,precision=5)
                                         .addField("co3",co3_to_store,precision=0)
-                                        .addField("alkalinity",alkalinity_to_store,precision=0))
+                                        .addField("alkalinity",alkalinity_to_store,precision=0)
+                                        .addField("temperature",temperature,precision=2)
+                                        .addField("temperature_seed",temperature_seed,precision=5))
         # Return a chain with this sample in it
         return markov_chain.addSample(initial_sample)
 
@@ -333,6 +355,9 @@ def iterate(markov_chain,number_of_samples):
         calcium_seed = calcium_gp.perturbSeed(markov_chain.final("calcium_seed"),preprocessing.calcium_seed_jitter)
         calcium_sample = calcium_gp.getSamples(1,seed=calcium_seed).samples
 
+        temperature_seed = temperature_gp.perturbSeed(markov_chain.final("temperature_seed"),preprocessing.temperature_seed_jitter)
+        temperature = temperature_gp.getSamples(1,seed=temperature_seed).samples
+
         magnesium_seed = magnesium_gp.perturbSeed(markov_chain.final("magnesium_seed"),preprocessing.magnesium_seed_jitter)
         magnesium_sample = magnesium_gp.getSamples(1,seed=magnesium_seed).samples
         # calcium_estimate = [calcium/1e3 for calcium in markov_chain.final("calcium")]
@@ -351,7 +376,7 @@ def iterate(markov_chain,number_of_samples):
 
         # Put the constraints into a two stage Gaussian process (removing very long term fluctuations and prescribed smoothness for remainder)
         pH_gp = (GaussianProcess().constrain(pH_constraints)
-                                       .setKernel("rbf",(0.1,3),specified_mean=numpy.mean(pH_values))
+                                       .setKernel("rbf",(0.1,4),specified_mean=numpy.mean(pH_values))
                                        .query(preprocessing.interpolation_ages))
         
         # Generate a seed and use it to draw samples
@@ -383,6 +408,7 @@ def iterate(markov_chain,number_of_samples):
         pH = [csys["pHtot"] for csys in csys_variable_dic]
         dic = [csys["DIC"]*1e6 for csys in csys_variable_dic]
         co2 = [csys["pCO2"]*1e6 for csys in csys_variable_dic]
+        alkalinity = [csys["TA"]*1e6 for csys in csys_variable_dic]
 
         pH_distribution = Sampling.Distribution.fromSamples(pH[0],bin_edges=preprocessing.pH_x).normalise()
         
@@ -391,9 +417,9 @@ def iterate(markov_chain,number_of_samples):
         pH_probability = pH_prior[0].getProbability(pH[0])
         dic_probability = dic_prior[0].getProbability(dic[-1]) 
         co2_probability = co2_prior[0].getProbability(co2[-1])
-
+        alkalinity_probability = alkalinity_prior[0].getProbability(alkalinity[-1])
         # Reject the sample if any are 0
-        if any(dic_probability==0) or any(pH_probability==0) or any(co2_probability==0):
+        if any(dic_probability==0) or any(pH_probability==0) or any(co2_probability==0) or any(alkalinity_probability==0):
             continue
 
          
@@ -450,7 +476,10 @@ def iterate(markov_chain,number_of_samples):
                                         .addField("magnesium",magnesium_to_store,precision=2)
                                         .addField("magnesium_seed",magnesium_seed,precision=5)
                                         .addField("co3",co3_to_store,precision=0)
-                                        .addField("alkalinity",alkalinity_to_store,precision=0))
+                                        .addField("alkalinity",alkalinity_to_store,precision=0)
+                                        .addField("temperature",temperature,precision=2)
+                                        .addField("temperature_seed",temperature_seed
+                                        ,precision=5))
         
         markov_chain = markov_chain.addSample(current_sample)
         print(len(markov_chain))
@@ -461,4 +490,3 @@ markov_chain = iterate(markov_chain,preprocessing.number_of_samples)
 markov_chain.toJSON("./data/markov_chain_saturationstate.json")
 
 print("End")
-

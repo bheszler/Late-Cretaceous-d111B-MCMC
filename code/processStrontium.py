@@ -14,6 +14,8 @@ def makeStrontiumGP(plot=False):
 
     strontium_gp,strontium_mean_gp = GaussianProcess().constrain(strontium_constraints).removeLocalMean(fraction=(5,5))
     strontium_no_mean_gp = strontium_gp.setKernel("rbf",(0.00005,10),specified_mean=0).query(interpolation_ages)
+    #strontium_gp,strontium_mean_gp = GaussianProcess().constrain(strontium_constraints).removeLocalMean(fraction=(1,1))
+    #strontium_no_mean_gp = strontium_gp.setKernel("rbf",(0.00001,10),specified_mean=0).query(interpolation_ages)
     strontium_combined_gp = strontium_no_mean_gp.addLocalMean(strontium_mean_gp).getSamples(1000)
 
     strontium_combined_gp.toJSON("./data/strontium_gp.json")

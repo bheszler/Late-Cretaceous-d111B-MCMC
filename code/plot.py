@@ -65,7 +65,7 @@ axes_1[0].scatter(preprocessing.interpolation_ages[0],preprocessing.data["d11B4"
 d11B4_25_gp.plotMean(axis=axes_1[0],group=1,color="grey",zorder=2)
 d11B4_25_gp.plotArea(axis=axes_1[0],group=1,color="blue",alpha=0.5,zorder=1,set_axes=False)
 
-axes_1[0].set_ylim((0,25))
+axes_1[0].set_ylim((6,18))
 axes_1[0].set_ylabel("$\delta^{11}B_{4}$")
 
 
@@ -78,7 +78,7 @@ axes_1[1].set_ylabel("$^{87}/_{86}$Sr")
 
 d11Bsw_gp.plotPcolor(axis=axes_1[2],invert_x=True,colourbar=False,map="Purples",mask=True,vmin=0.001,vmax=0.04)
 axes_1[2].set_ylabel("$\delta^{11}B_{sw}$")
-axes_1[2].set_ylim((20,40))
+axes_1[2].set_ylim((30,40))
 
 x = pH_gp.queries[-1][0].bin_midpoints
 y = numpy.array([query.location for query in pH_gp.queries[-1]])
@@ -97,7 +97,7 @@ for x_index in range(len(x)-1):
 
 
 axes_1[3].set_ylabel("pH")
-axes_1[3].set_ylim((7.0,9.0))
+axes_1[3].set_ylim((7.0,8.1))
 
 axes_1[3].errorbar(preprocessing.interpolation_ages[0],pH_paired_mean,yerr=pH_paired_standard_deviation*2,linestyle="none",color="red",alpha=0.5,marker="D",zorder=3)
 
@@ -117,11 +117,20 @@ saturation_state_gp.plotMedian(axis=axes_1[5],group=1,color="#1dab4c",zorder=2)
 axes_1[5].set_ylabel("Saturation\n state")
 axes_1[5].set_ylim((0,20))
 
-co2_data = pandas.read_excel("./data/alkenone_co2.xlsx",usecols="A:B",names=["age","co2"],header=0,sheet_name="Matlab")
-axes_1[6].scatter(co2_data["age"],co2_data["co2"],color="black",marker=".",zorder=3)
+co2_data = pandas.read_excel("./data/alkenone_co2.xlsx",usecols="A:C",names=["age","co2","reference"],header=0,sheet_name="Matlab")
+#axes_1[6].scatter(co2_data["age"],co2_data["co2"],color="black",marker=".",zorder=3)
+
+unique_references = co2_data["reference"].unique()
+colors = pyplot.cm.tab10.colors  # Use a colormap for unique colors
+
+for i, reference in enumerate(unique_references):
+    subset = co2_data[co2_data["reference"] == reference]
+    axes_1[6].scatter(subset["age"], subset["co2"], label=reference, color=colors[i % len(colors)], marker="o", zorder=3, s=7)
+
 
 co2_gp.plotArea(axis=axes_1[6],group=1,color="blue",alpha=0.3)
 co2_gp.plotMedian(axis=axes_1[6],group=1,color="blue",zorder=2)
+
 
 axes_1[6].set_ylabel("CO$_2$")
 axes_1[6].set_ylim((0,2000))
@@ -129,6 +138,7 @@ axes_1[6].set_ylim((0,2000))
 axes_1[-1].set_xlabel("Age (Ma)")
 axes_1[-1].set_xlim((max(preprocessing.equally_spaced_ages),min(preprocessing.equally_spaced_ages)))
 
-figure_1.savefig("./figures/plot_saturationstate.png",dpi=600)
+figure_1.savefig("./figures/plot_saturationstate_new_mixed_tex86temp_463_KPg_smoothing(0.1,5)_myCaconc2_DIC_1000-2500_edges1800-2300_pHinitial7.8_pHunc_tex86temp_AlCa120.png",dpi=600)
 
 a = 5
+print("End")
