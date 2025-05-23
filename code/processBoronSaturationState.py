@@ -67,8 +67,6 @@ d11Bsw_initial_jitter_sampler = preprocessing.d11Bsw_initial_jitter_sampler
 d11Bsw_scaling_jitter_sampler = preprocessing.d11Bsw_scaling_jitter_sampler
 
 scaling_edges = numpy.arange(-1,1e3,0.1)
-calcium_upscaling_prior = Sampling.Distribution(scaling_edges,"Flat",(0,1.25))
-calcium_downscaling_prior = Sampling.Distribution(scaling_edges,"Flat",(0,1.25))
 
 initial_saturation_state_sampler = [Sampling.Sampler(numpy.arange(-10,30,0.01),"Flat",(2,10),"Monte_Carlo").normalise()]
 initial_saturation_state_jitter_sampler = [Sampling.Sampler(numpy.arange(-1,1,1e-4),"Gaussian",(0,0.5),"Monte_Carlo").normalise()]
