@@ -42,13 +42,15 @@ def generateNormalisedStrontium(plot=False):
         strontium_data = json.loads(file.read())
     strontium_means = strontium_data["means"]
 
+    strontium_tiepoint = strontium_means[1][preprocessing.tiepoint_index]
+
     strontium_minimum = min(strontium_means[1])
     strontium_maximum = max(strontium_means[1])
     strontium_range = strontium_maximum-strontium_minimum
 
-    normalised_strontium_means = [((numpy.array(strontium_mean)-strontium_minimum)/strontium_range)-1 for strontium_mean in strontium_means]
+    normalised_strontium_means = [((numpy.array(strontium_mean) - strontium_tiepoint) / strontium_range) for strontium_mean in strontium_means]
     
-    normalised_x = numpy.arange(-1,1,1e-3)
+    normalised_x = numpy.arange(-10,10,1e-3)
     normalised_constraints = []
     normalised_constraints += [Sampling.Distribution(normalised_x,"Gaussian",(normalised_strontium_means[1][index],0.01),location=location).normalise() for index,location in enumerate(strontium_data["locations"][1])] 
 
@@ -57,7 +59,7 @@ def generateNormalisedStrontium(plot=False):
 
     if plot:
         from matplotlib import pyplot
-        pyplot.plot(strontium_data["locations"],normalised_strontium_means)
+        pyplot.plot(strontium_data["locations"][0],normalised_strontium_means[0])
         pyplot.show()
     
     return normalised_strontium_gp

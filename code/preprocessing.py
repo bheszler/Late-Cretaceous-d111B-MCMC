@@ -86,7 +86,7 @@ def sortByAge(data):
     return data.sort_values("age",ascending=False).reset_index()
 
 def getData(name=None):
-    data = importData(name).dropna()
+    data = importData(name).dropna().sort_values("age",ascending=False).reset_index()
     return data
 def getd11BswRange(d11B4,epsilon,plot=False):
     from cbsyst import boron_isotopes
@@ -95,26 +95,52 @@ def getd11BswRange(d11B4,epsilon,plot=False):
     return d11Bsw_range
 
 ## Define any variables
-equally_spaced_ages = numpy.arange(101.0,66.0,-0.1)
+equally_spaced_ages = [numpy.arange(101.0,86.0,-0.1),numpy.arange(78.0,66.0,-0.1)]
 strontium_x = numpy.arange(0.7,0.71,1e-5)
 temperature_x = numpy.arange(-50,50,0.1)
 d18O_x = numpy.arange(-50,50,0.01)
-pH_x = numpy.arange(1,14,0.01)
+pH_x = numpy.arange(-1,18,0.01)
 carbon_x = numpy.arange(-1e5,1e6,10)
 carbon_logx = numpy.arange(-50,50,0.01)
 d11B_x = numpy.arange(-50,100,0.1)
-saturation_state_x = numpy.arange(0,1000,0.01)
+saturation_state_x = numpy.arange(-100,1000,0.01)
 epsilon_x = numpy.arange(10,50,0.01)
 number_of_samples = 1111
 
-initial_dic_edges = [1000,2500]
+tiepoint_dic_edges = [1600,3500]
 
-dic_edges = [1000,2500]
+dic_priors = [
+                            # Sampling.Sampler(carbon_x,"Flat",(1461,3237),"Monte_Carlo",location=102.5).normalise(),
+                            Sampling.Sampler(carbon_x,"Flat",(1357,3242),"Monte_Carlo",location=97.5).normalise(),
+                            Sampling.Sampler(carbon_x,"Flat",(1345,2460),"Monte_Carlo",location=92.5).normalise(),
+                            Sampling.Sampler(carbon_x,"Flat",(1357,2428),"Monte_Carlo",location=87.5).normalise(),
+                            # Sampling.Sampler(carbon_x,"Flat",(1392,3165),"Monte_Carlo",location=82.5).normalise(), # Is in the data gap
+                            Sampling.Sampler(carbon_x,"Flat",(1650,3232),"Monte_Carlo",location=77.5).normalise(),
+                            Sampling.Sampler(carbon_x,"Flat",(1781,3165),"Monte_Carlo",location=72.5).normalise(),
+                            Sampling.Sampler(carbon_x,"Flat",(1654,3232),"Monte_Carlo",location=67.5).normalise(),
+                            # Sampling.Sampler(carbon_x,"Flat",(1654,3232),"Monte_Carlo",location=62.5).normalise()
+                            ]
+pH_priors = [
+                        # Sampling.Distribution(pH_x,"Flat",(7.31,7.74),location=102.5).normalise(),
+                        Sampling.Distribution(pH_x,"Flat",(7.28,7.77),location=97.5).normalise(),
+                        Sampling.Distribution(pH_x,"Flat",(7.25,7.66),location=92.5).normalise(),
+                        Sampling.Distribution(pH_x,"Flat",(7.25,7.71),location=87.5).normalise(),
+                        # Sampling.Distribution(pH_x,"Flat",(7.33,7.76),location=82.5).normalise(), # Is in the data gap
+                        Sampling.Distribution(pH_x,"Flat",(7.38,7.81),location=77.5).normalise(),
+                        Sampling.Distribution(pH_x,"Flat",(7.41,7.81),location=72.5).normalise(),
+                        Sampling.Distribution(pH_x,"Flat",(7.38,7.80),location=67.5).normalise(),
+                        # Sampling.Distribution(pH_x,"Flat",(7.38,7.80),location=62.5).normalise()
+                        ]
 
+dic_prior_locations = [prior.location for prior in dic_priors]
+pH_prior_locations = [prior.location for prior in pH_priors]
 
 # Load the data
 data = getData("boron")
 temperature_data = getData("temperature")
+
+omega_prior = [Sampling.Sampler(saturation_state_x,"Gaussian",(6,2),"Monte_Carlo").normalise()]
+# omega_constraints = [Sampling.Sampler(saturation_state_x,"Gaussian",(6,2),"Monte_Carlo",location=age).normalise() for age in data["age"].values]
 
 # epsilon = 27.2
 epsilon_distribution_1 = Sampling.Distribution(epsilon_x,"Gaussian",(27.2,0.3)).normalise()
@@ -122,7 +148,7 @@ epsilon_distribution_2 = Sampling.Distribution(epsilon_x,"Gaussian",(26.0,0.5)).
 epsilon_sampler = Sampling.Sampler(epsilon_x,"Manual",epsilon_distribution_1.probabilities+epsilon_distribution_2.probabilities,"Monte_Carlo").normalise()
 epsilon_jitter_sampler = Sampling.Sampler(numpy.arange(-2,2,0.001),"Gaussian",(0,0.01),"Monte_Carlo").normalise()
 
-interpolation_ages = [getData("boron")["age"].to_numpy(),equally_spaced_ages]
+interpolation_ages = [getData("boron")["age"].to_numpy(),dic_prior_locations,pH_prior_locations]+ equally_spaced_ages
 
 ## Species calibration
 species_gradient = 1.0
@@ -134,49 +160,37 @@ species_inverse_function = lambda borate: (borate*species_gradient)+species_inte
 data["d11B4"] = species_function(data["d11B_foram"].values)
 data["d11B4_uncertainty"] = data["d11B_foram_uncertainty"]
 
+# Prescribe the index of the 'tiepoint' sample
+tiepoint_index = -1
 
 ## Define priors
 # Can reuse the same one if the prior is the same across the time series
 # Uncertainty for d11B4 is at 2std, so half it
-d11B4_priors = [Sampling.Sampler(d11B_x,"Gaussian",(d11B4,d11B4_uncertainty/2),"Monte_Carlo",location=age).normalise() for age,d11B4,d11B4_uncertainty in zip(data["age"].values,data["d11B4"].values,data["d11B4_uncertainty"].values,strict=True)]
-# d11B4_priors[11] = Sampling.Sampler(d11B_x,"Flat",(data["d11B4"][11]-data["d11B4_uncertainty"][11],data["d11B4"][11]+data["d11B4_uncertainty"][11]),"Monte_Carlo",location=data["age"][11]).normalise()
-pH_prior = [Sampling.Distribution(pH_x,"Gaussian",(7.8,1)).normalise()]
-co2_prior = [Sampling.Distribution(carbon_x,"Flat",(30,8000)).normalise()]
-dic_prior = [Sampling.Sampler(carbon_x,"Flat",(dic_edges[0],dic_edges[1]),"Monte_Carlo").normalise()]
-omega_prior = [Sampling.Sampler(saturation_state_x,"Gaussian",(6,2),"Monte_Carlo").normalise()]
-omega_limit_prior = [Sampling.Sampler(saturation_state_x,"Flat",(1,12),"Monte_Carlo").normalise()]
-alkalinity_prior = [Sampling.Distribution(carbon_x,"Flat",(1000,10000)).normalise()]
-
-omega_constraints = [Sampling.Sampler(saturation_state_x,"Gaussian",(6,2),"Monte_Carlo",location=age).normalise() for age in data["age"].values]
+d11B4_priors = [Sampling.Sampler(d11B_x,"Gaussian",(d11B4,d11B4_uncertainty*10),"Monte_Carlo",location=age).normalise() for age,d11B4,d11B4_uncertainty in zip(data["age"].values,data["d11B4"].values,data["d11B4_uncertainty"].values,strict=True)]
 
 # strontium_scaling_prior = Sampling.Sampler(numpy.arange(-2,2,0.01),"Flat",(-1,1),"Monte_Carlo").normalise()
 d11Bsw_scaling_prior = Sampling.Sampler(numpy.arange(-50,50,0.01),"Flat",(-40,40),"Monte_Carlo").normalise()
 d11Bsw_scaling_initial = Sampling.Sampler(numpy.arange(-50,50,0.01),"Flat",(-25.0,25.0),"Monte_Carlo").normalise()
-d11Bsw_initial_initial = Sampling.Sampler(numpy.arange(-50,50,0.01),"Flat",(39.3-0.5,39.3+0.5),"Monte_Carlo").normalise()
-#d11Bsw_initial_initial = Sampling.Sampler(
-#    numpy.arange(-50, 50, 0.01),  # Possible range of values
-#    "Flat",                        # Uniform probability distribution
-#    (39.45 - 0.4, 39.45 + 0.4),    # New bounds: (39.05 to 39.85)
-#    "Monte_Carlo"                  
-#).normalise()
+d11Bsw_tiepoint_initial = Sampling.Sampler(numpy.arange(-50,50,0.01),"Flat",(39.3-0.5,39.3+0.5),"Monte_Carlo").normalise()
 
 d11Bsw_scaling_jitter_sampler = Sampling.Sampler(numpy.arange(-10,10,1e-3),"Gaussian",(0,0.5),"Monte_Carlo").normalise()  
-d11Bsw_initial_jitter_sampler = Sampling.Sampler(numpy.arange(-10,10,1e-3),"Gaussian",(0,0.1),"Monte_Carlo").normalise()
+d11Bsw_tiepoint_jitter_sampler = Sampling.Sampler(numpy.arange(-10,10,1e-3),"Gaussian",(0,0.1),"Monte_Carlo").normalise()
 
-d11B4_jitter_samplers = [Sampling.Sampler(numpy.arange(-1,1,0.01),"Gaussian",(0,uncertainty/20),"Monte_Carlo").normalise() for uncertainty in data["d11B4_uncertainty"].values]
+d11B4_jitter_samplers = [Sampling.Sampler(numpy.arange(-1,1,0.01),"Gaussian",(0,uncertainty/100),"Monte_Carlo").normalise() for uncertainty in data["d11B4_uncertainty"].values]
 pH_seed_jitter = [numpy.array([0.1]*len(group)) for group in interpolation_ages]
+dic_seed_jitter = [numpy.array([0.1]*len(group)) for group in interpolation_ages]
+d11Bsw_seed_jitter = [numpy.array([0.1]*len(group)) for group in interpolation_ages]
 
 calcium_seed_jitter = [numpy.array([0.1]*len(group)) for group in interpolation_ages]
 magnesium_seed_jitter = [numpy.array([0.1]*len(group)) for group in interpolation_ages]
-omega_seed_jitter = [numpy.array([0.1]*len(group)) for group in interpolation_ages]
 temperature_seed_jitter = [numpy.array([0.1]*len(group)) for group in interpolation_ages]
 
 #initial_dic_initial = Sampling.Sampler(
 #    numpy.arange(0, 10000, 10), "Flat", (2000 - 50, 2000 + 50), "Monte_Carlo"
 #).normalise()
 
-initial_dic_sampler = [Sampling.Sampler(carbon_x,"Flat",(initial_dic_edges[0],initial_dic_edges[1]),"Monte_Carlo").normalise()]
-initial_dic_jitter_sampler = [Sampling.Sampler(numpy.arange(-1e4,1e4,10),"Gaussian",(0,50),"Monte_Carlo").normalise()]
+tiepoint_dic_sampler = [Sampling.Sampler(carbon_x,"Flat",(tiepoint_dic_edges[0],tiepoint_dic_edges[1]),"Monte_Carlo").normalise()]
+tiepoint_dic_jitter_sampler = [Sampling.Sampler(numpy.arange(-1e4,1e4,10),"Gaussian",(0,50),"Monte_Carlo").normalise()]
 
 dic_fraction_sampler = [Sampling.Sampler(numpy.arange(-5,5,0.01),"Flat",(-1,1),"Monte_Carlo").normalise()]
 dic_fraction_jitter_sampler = [Sampling.Sampler(numpy.arange(-5,5,1e-3),"Gaussian",(0,0.05),"Monte_Carlo").normalise()]
