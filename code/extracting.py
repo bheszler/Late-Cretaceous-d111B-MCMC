@@ -51,5 +51,5 @@ d11Bsw_df = pd.DataFrame({
 print(d11Bsw_df.head())
 
 # Save the DataFrame to an Excel file
-output_file = "d11Bsw_statistics.xlsx"
+output_file = "d11Bsw_statistics_binned_CCD.xlsx"
 d11Bsw_df.to_excel(output_file, index=False)

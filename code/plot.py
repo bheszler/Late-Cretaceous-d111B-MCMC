@@ -9,6 +9,7 @@ from cbsyst.helpers import Bunch
 import kgen
 
 co2_data = pandas.read_excel("./data/alkenone_co2.xlsx",usecols="A:C",names=["age","co2","reference"],header=0,sheet_name="Matlab")
+co2_data = co2_data[co2_data["reference"] != "Witkowski et al. 2018"]
 
 markov_chain = Sampling.MarkovChain().fromJSON("./data/markov_chain_saturationstate.json").burn(10)
 
@@ -88,7 +89,7 @@ saturation_state_gp.plotArea(axis=axes_1[5],group=-2,color="#1dab4c",alpha=0.3,s
 saturation_state_gp.plotMedian(axis=axes_1[5],group=-2,color="#1dab4c",zorder=2)
 
 axes_1[5].set_ylabel("Saturation\n state")
-axes_1[5].set_ylim((0,20))
+axes_1[5].set_ylim((0,15))
 
 # CO2
 unique_references = co2_data["reference"].unique()
@@ -105,12 +106,12 @@ co2_gp.plotArea(axis=axes_1[6],group=-2,color="blue",alpha=0.3,set_axes=False)
 co2_gp.plotMedian(axis=axes_1[6],group=-2,color="blue",zorder=2)
 
 axes_1[6].set_ylabel("CO$_2$")
-axes_1[6].set_ylim((0,2000))
+axes_1[6].set_ylim((0,3000))
 
 axes_1[-1].set_xlim((100,65))
 axes_1[-1].set_xlabel("Age (Ma)")
 
-figure_1.savefig("./figures/plot_saturationstate.png",dpi=600)
+figure_1.savefig("./figures/plot_myCa_unc_1sd_omegaconstrained_CCD_1111reps.png",dpi=600)
 
 a = 5
 print("End")

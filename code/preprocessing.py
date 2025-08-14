@@ -109,26 +109,51 @@ number_of_samples = 1111
 
 tiepoint_dic_edges = [1600,3500]
 
+#dic_priors = [
+#                            # Sampling.Sampler(carbon_x,"Flat",(1461,3237),"Monte_Carlo",location=102.5).normalise(),
+#                            Sampling.Sampler(carbon_x,"Flat",(1357,3242),"Monte_Carlo",location=97.5).normalise(),
+#                            Sampling.Sampler(carbon_x,"Flat",(1345,2460),"Monte_Carlo",location=92.5).normalise(),
+#                            Sampling.Sampler(carbon_x,"Flat",(1357,2428),"Monte_Carlo",location=87.5).normalise(),
+#                            # Sampling.Sampler(carbon_x,"Flat",(1392,3165),"Monte_Carlo",location=82.5).normalise(), # Is in the data gap
+#                            Sampling.Sampler(carbon_x,"Flat",(1650,3232),"Monte_Carlo",location=77.5).normalise(),
+#                            Sampling.Sampler(carbon_x,"Flat",(1781,3165),"Monte_Carlo",location=72.5).normalise(),
+#                            Sampling.Sampler(carbon_x,"Flat",(1654,3232),"Monte_Carlo",location=67.5).normalise(),
+#                            # Sampling.Sampler(carbon_x,"Flat",(1654,3232),"Monte_Carlo",location=62.5).normalise()
+#                            ]
+#pH_priors = [
+#                        # Sampling.Distribution(pH_x,"Flat",(7.31,7.74),location=102.5).normalise(),
+#                        Sampling.Distribution(pH_x,"Flat",(7.28,7.77),location=97.5).normalise(),
+#                        Sampling.Distribution(pH_x,"Flat",(7.25,7.66),location=92.5).normalise(),
+#                        Sampling.Distribution(pH_x,"Flat",(7.25,7.71),location=87.5).normalise(),
+#                        # Sampling.Distribution(pH_x,"Flat",(7.33,7.76),location=82.5).normalise(), # Is in the data gap
+#                        Sampling.Distribution(pH_x,"Flat",(7.38,7.81),location=77.5).normalise(),
+#                        Sampling.Distribution(pH_x,"Flat",(7.41,7.81),location=72.5).normalise(),
+#                        Sampling.Distribution(pH_x,"Flat",(7.38,7.80),location=67.5).normalise(),
+#                        # Sampling.Distribution(pH_x,"Flat",(7.38,7.80),location=62.5).normalise()
+#                        ]
+
+###### With CCD Estimates built in cGENIE######
+
 dic_priors = [
                             # Sampling.Sampler(carbon_x,"Flat",(1461,3237),"Monte_Carlo",location=102.5).normalise(),
-                            Sampling.Sampler(carbon_x,"Flat",(1357,3242),"Monte_Carlo",location=97.5).normalise(),
-                            Sampling.Sampler(carbon_x,"Flat",(1345,2460),"Monte_Carlo",location=92.5).normalise(),
-                            Sampling.Sampler(carbon_x,"Flat",(1357,2428),"Monte_Carlo",location=87.5).normalise(),
+                            Sampling.Sampler(carbon_x,"Flat",(1357,3896),"Monte_Carlo",location=97.5).normalise(),
+                            Sampling.Sampler(carbon_x,"Flat",(1221,2969),"Monte_Carlo",location=92.5).normalise(),
+                            Sampling.Sampler(carbon_x,"Flat",(1218,2923),"Monte_Carlo",location=87.5).normalise(),
                             # Sampling.Sampler(carbon_x,"Flat",(1392,3165),"Monte_Carlo",location=82.5).normalise(), # Is in the data gap
-                            Sampling.Sampler(carbon_x,"Flat",(1650,3232),"Monte_Carlo",location=77.5).normalise(),
-                            Sampling.Sampler(carbon_x,"Flat",(1781,3165),"Monte_Carlo",location=72.5).normalise(),
-                            Sampling.Sampler(carbon_x,"Flat",(1654,3232),"Monte_Carlo",location=67.5).normalise(),
+                            Sampling.Sampler(carbon_x,"Flat",(1895,3748),"Monte_Carlo",location=77.5).normalise(),
+                            Sampling.Sampler(carbon_x,"Flat",(2023,3651),"Monte_Carlo",location=72.5).normalise(),
+                            Sampling.Sampler(carbon_x,"Flat",(1900,3748),"Monte_Carlo",location=67.5).normalise(),
                             # Sampling.Sampler(carbon_x,"Flat",(1654,3232),"Monte_Carlo",location=62.5).normalise()
                             ]
 pH_priors = [
                         # Sampling.Distribution(pH_x,"Flat",(7.31,7.74),location=102.5).normalise(),
                         Sampling.Distribution(pH_x,"Flat",(7.28,7.77),location=97.5).normalise(),
-                        Sampling.Distribution(pH_x,"Flat",(7.25,7.66),location=92.5).normalise(),
-                        Sampling.Distribution(pH_x,"Flat",(7.25,7.71),location=87.5).normalise(),
+                        Sampling.Distribution(pH_x,"Flat",(7.23,7.66),location=92.5).normalise(),
+                        Sampling.Distribution(pH_x,"Flat",(7.23,7.71),location=87.5).normalise(),
                         # Sampling.Distribution(pH_x,"Flat",(7.33,7.76),location=82.5).normalise(), # Is in the data gap
-                        Sampling.Distribution(pH_x,"Flat",(7.38,7.81),location=77.5).normalise(),
-                        Sampling.Distribution(pH_x,"Flat",(7.41,7.81),location=72.5).normalise(),
-                        Sampling.Distribution(pH_x,"Flat",(7.38,7.80),location=67.5).normalise(),
+                        Sampling.Distribution(pH_x,"Flat",(7.5,7.91),location=77.5).normalise(),
+                        Sampling.Distribution(pH_x,"Flat",(7.52,7.91),location=72.5).normalise(),
+                        Sampling.Distribution(pH_x,"Flat",(7.5,7.9),location=67.5).normalise(),
                         # Sampling.Distribution(pH_x,"Flat",(7.38,7.80),location=62.5).normalise()
                         ]
 
@@ -140,7 +165,7 @@ data = getData("boron")
 temperature_data = getData("temperature")
 
 omega_prior = [Sampling.Sampler(saturation_state_x,"Gaussian",(6,2),"Monte_Carlo").normalise()]
-# omega_constraints = [Sampling.Sampler(saturation_state_x,"Gaussian",(6,2),"Monte_Carlo",location=age).normalise() for age in data["age"].values]
+omega_constraints = [Sampling.Sampler(saturation_state_x,"Gaussian",(6,2),"Monte_Carlo",location=age).normalise() for age in data["age"].values]
 
 # epsilon = 27.2
 epsilon_distribution_1 = Sampling.Distribution(epsilon_x,"Gaussian",(27.2,0.3)).normalise()
@@ -166,7 +191,7 @@ tiepoint_index = -1
 ## Define priors
 # Can reuse the same one if the prior is the same across the time series
 # Uncertainty for d11B4 is at 2std, so half it
-d11B4_priors = [Sampling.Sampler(d11B_x,"Gaussian",(d11B4,d11B4_uncertainty*10),"Monte_Carlo",location=age).normalise() for age,d11B4,d11B4_uncertainty in zip(data["age"].values,data["d11B4"].values,data["d11B4_uncertainty"].values,strict=True)]
+d11B4_priors = [Sampling.Sampler(d11B_x,"Gaussian",(d11B4,d11B4_uncertainty),"Monte_Carlo",location=age).normalise() for age,d11B4,d11B4_uncertainty in zip(data["age"].values,data["d11B4"].values,data["d11B4_uncertainty"].values,strict=True)]
 
 # strontium_scaling_prior = Sampling.Sampler(numpy.arange(-2,2,0.01),"Flat",(-1,1),"Monte_Carlo").normalise()
 d11Bsw_scaling_prior = Sampling.Sampler(numpy.arange(-50,50,0.01),"Flat",(-40,40),"Monte_Carlo").normalise()

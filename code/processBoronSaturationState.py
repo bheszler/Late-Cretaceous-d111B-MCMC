@@ -58,7 +58,7 @@ d11Bsw_scaling_prior = preprocessing.d11Bsw_scaling_prior
 
 pH_priors = preprocessing.pH_priors
 dic_priors = preprocessing.dic_priors
-# omega_constraints = preprocessing.omega_constraints
+omega_constraints = preprocessing.omega_constraints
 
 d11Bsw_tiepoint_jitter_sampler = preprocessing.d11Bsw_tiepoint_jitter_sampler
 d11Bsw_scaling_jitter_sampler = preprocessing.d11Bsw_scaling_jitter_sampler
