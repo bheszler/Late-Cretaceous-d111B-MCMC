@@ -58,10 +58,42 @@ axes_1[0].set_ylim((9,17))
 axes_1[0].set_ylabel("$\\delta^{11}B_{4}$")
 
 # Strontium
-strontium_gp.plotConstraints(color="#e98e42",axis=axes_1[1],fmt="o",zorder=1)
-strontium_gp.plotMean(color="black",axis=axes_1[1],zorder=2,group=-1)
-strontium_gp.plotMean(color="black",axis=axes_1[1],zorder=2,group=-2)
+# strontium_gp.plotConstraints(color="#e98e42",axis=axes_1[1],fmt="o",zorder=1)
+# strontium_gp.plotMean(color="black",axis=axes_1[1],zorder=2,group=-1)
+# strontium_gp.plotMean(color="black",axis=axes_1[1],zorder=2,group=-2)
+# axes_1[1].set_ylabel("$^{87}/_{86}$Sr")
+
+from matplotlib.patches import Polygon,Rectangle
+
+# Plot the mean and constraints for the strontium Gaussian Process
+# strontium_gp.plotMean(color="black", axis=axes_1[1], zorder=2, group=-1)
+# strontium_gp.plotMean(color="black", axis=axes_1[1], zorder=2, group=-2)
+strontium_gp.plotConstraints(color="#e98e42", axis=axes_1[1], fmt="o", zorder=1)
+
+# Load the strontium data
+strontium_data = preprocessing.getData("strontium")
+
+# Filter the data to include only rows where "reference" is "This Study"
+this_study_data = strontium_data[strontium_data["reference"] == "This Study"]
+
+# Plot the points where "reference" is "This Study"
+axes_1[1].scatter(
+    this_study_data["age"],
+    this_study_data["strontium"],
+    label="This Study",
+    color="darkred",
+    marker="D",
+    zorder=3,
+    s=30
+)
+
+# Add labels and legend
 axes_1[1].set_ylabel("$^{87}/_{86}$Sr")
+axes_1[1].legend(
+    loc="lower right",  
+    fontsize="x-small",  
+    frameon=False       
+)
 
 # d11Bsw
 d11Bsw_gp.plotSamples(axis=axes_1[2],group=-1,zorder=0, color="#d3d3d3", linewidth=0.2)
@@ -120,10 +152,10 @@ co2_gp.plotSamples(axis=axes_1[6],group=-2,zorder=0, color="#d3d3d3", linewidth=
 axes_1[6].set_ylabel("CO$_2$")
 axes_1[6].set_ylim((0,3000))
 
-axes_1[-1].set_xlim((100,65))
+axes_1[-1].set_xlim((101,65))
 axes_1[-1].set_xlabel("Age (Ma)")
 
-figure_1.savefig("./figures/plot_myCa_errorbars_lines_2sd_omegaconstrained_CCD_.png",dpi=600)
+figure_1.savefig("./figures/plot_myCa_fixed_errorbars_lines_2sd_CCD_individual_epsilon1_1111reps.png",dpi=600)
 
 a = 5
 print("End")

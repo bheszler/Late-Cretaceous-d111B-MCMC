@@ -312,6 +312,9 @@ def iterate(markov_chain,number_of_samples):
             if r>probability_difference:
                 continue
 
+        calcium_to_store = [calcium*1e3 for calcium in calciums]
+        magnesium_to_store = [magnesium*1e3 for magnesium in magnesiums]
+
         current_sample = (current_sample.addField("probability",cumulative_probability,precision=5)
                                         .addField("d11Bsw",d11Bsws,precision=2)
                                         .addField("d11B4", d11B4s, precision=2)
@@ -320,9 +323,9 @@ def iterate(markov_chain,number_of_samples):
                                         .addField("co2",co2s,precision=0)
                                         .addField("dic",dics,precision=0)
                                         .addField("omega",omegas,precision=2)
-                                        .addField("calcium",calciums,precision=2)
+                                        .addField("calcium",calcium_to_store,precision=2)
                                         .addField("calcium_seed",calcium_seed,precision=5)
-                                        .addField("magnesium",magnesiums,precision=2)
+                                        .addField("magnesium",magnesium_to_store,precision=2)
                                         .addField("magnesium_seed",magnesium_seed,precision=5)
                                         .addField("alkalinity",alkalinities,precision=0)
                                         .addField("temperature",temperatures,precision=2)

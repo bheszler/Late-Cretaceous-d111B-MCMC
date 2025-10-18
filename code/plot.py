@@ -111,7 +111,7 @@ axes_1[6].set_ylim((0,3000))
 axes_1[-1].set_xlim((100,65))
 axes_1[-1].set_xlabel("Age (Ma)")
 
-figure_1.savefig("./figures/plot_myCa_unc_1sd_omegaconstrained_CCD_1111reps.png",dpi=600)
+figure_1.savefig("./figures/plot_myCa_errorbars_2sd_CCD_individual_epsilon1_1111reps.png",dpi=600)
 
 a = 5
 print("End")

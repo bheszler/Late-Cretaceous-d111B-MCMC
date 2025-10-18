@@ -34,7 +34,7 @@ fig, axes = plt.subplots(nrows=3, sharex=True, figsize=(8, 10))
 # Plot calcium with confidence intervals
 axes[0].plot(ages, calcium_data, color="blue", label="Calcium")
 axes[0].fill_between(ages, calcium_low, calcium_high, color="blue", alpha=0.2, label="Confidence Interval")
-axes[0].invert_xaxis()  # Invert x-axis for geological time
+axes[0].invert_xaxis()  
 axes[0].set_ylabel("Calcium (mmol/kg)")
 axes[0].legend()
 axes[0].grid()
@@ -42,7 +42,7 @@ axes[0].grid()
 # Plot magnesium with confidence intervals
 axes[1].plot(ages, magnesium_data, color="green", label="Magnesium")
 axes[1].fill_between(ages, magnesium_low, magnesium_high, color="green", alpha=0.2, label="Confidence Interval")
-axes[1].invert_xaxis()  # Inherit inverted x-axis
+axes[1].invert_xaxis() 
 axes[1].set_ylabel("Magnesium (mmol/kg)")
 axes[1].legend()
 axes[1].grid()
@@ -50,7 +50,7 @@ axes[1].grid()
 # Plot magnesium/calcium ratio with confidence intervals
 axes[2].plot(ages, magnesium_calcium_ratio, color="purple", label="Magnesium/Calcium")
 axes[2].fill_between(ages, magnesium_calcium_ratio_low, magnesium_calcium_ratio_high, color="purple", alpha=0.2, label="Confidence Interval")
-axes[2].invert_xaxis()  # Inherit inverted x-axis
+axes[2].invert_xaxis()  
 axes[2].set_ylabel("Mg/Ca Ratio")
 axes[2].set_xlabel("Age (Ma)")
 axes[2].legend()
@@ -58,5 +58,5 @@ axes[2].grid()
 
 # Add a title and adjust layout
 fig.suptitle("Calcium, Magnesium, and Mg/Ca Ratio Over Time with Confidence Intervals")
-plt.tight_layout(rect=[0, 0, 1, 0.96])  # Adjust layout to fit the title
+plt.tight_layout(rect=[0, 0, 1, 0.96])  
 plt.show()
