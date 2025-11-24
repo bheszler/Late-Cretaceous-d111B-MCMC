@@ -102,7 +102,7 @@ d11Bsw_gp.plotSamples(axis=axes_1[2],group=-2,zorder=0, color="#d3d3d3", linewid
 d11Bsw_gp.plotArea(axis=axes_1[2],group=-2,color="purple",alpha=0.3,zorder=1,set_axes=False)
 
 axes_1[2].set_ylabel("$\\delta^{11}B_{sw}$")
-axes_1[2].set_ylim((30,40))
+axes_1[2].set_ylim((34,40))
 
 # pH
 pH_gp.plotConstraints(axis=axes_1[3],color="black",zorder=1)
@@ -155,7 +155,7 @@ axes_1[6].set_ylim((0,3000))
 axes_1[-1].set_xlim((101,65))
 axes_1[-1].set_xlabel("Age (Ma)")
 
-figure_1.savefig("./figures/plot_myCa_fixed_errorbars_lines_2sd_CCD_individual_epsilon1_1111reps.png",dpi=600)
+figure_1.savefig("./figures/newCa_10000_updated_age_model_new_climsens_constraints_omega_unfiltered_1111reps_kernel(1,20)_smooth_DICtiepoint_final_agemodel.png",dpi=600)
 
 a = 5
 print("End")

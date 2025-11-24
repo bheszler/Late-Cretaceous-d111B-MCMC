@@ -3,6 +3,7 @@ from geochemistry_helpers import Sampling,GaussianProcess
 from processStrontium import makeStrontiumGP
 import numpy,pandas
 import preprocessing,processCalciumMagnesium
+import matplotlib as mpl
 
 from cbsyst import boron_isotopes,Csys
 from cbsyst.helpers import Bunch
@@ -14,16 +15,17 @@ co2_data = co2_data[co2_data["reference"] != "Witkowski et al. 2018"]
 markov_chain = Sampling.MarkovChain().fromJSON("./data/markov_chain_saturationstate.json").burn(10)
 
 
-# Using the individual (closest in age) from cgGENIE
+# Using the individual (closest in age) from cgGENIE, had to change 97.5 Ma to max omega max 9.7 to get working runs, also had to lower min omega for ages 77.5, 72.5 by 1 and 67.5 by 2##########
 # saturation_state_constraints =  [
-#                                 # Sampling.Sampler(carbon_x,"Flat",(1461,3237),"Monte_Carlo",location=102.5).normalise(),
-#                                 Sampling.Sampler(preprocessing.saturation_state_x,"Flat",(4.16,8.70),"Monte_Carlo",location=97.5).normalise(),
-#                                 Sampling.Sampler(preprocessing.saturation_state_x,"Flat",(5.54,9.58),"Monte_Carlo",location=92.5).normalise(),
-#                                 Sampling.Sampler(preprocessing.saturation_state_x,"Flat",(5.5,8.44),"Monte_Carlo",location=87.5).normalise(),
+                                
+#                                 Sampling.Sampler(preprocessing.saturation_state_x,"Flat",(3.95,8.46),"Monte_Carlo",location=100.5).normalise(),
+#                                 Sampling.Sampler(preprocessing.saturation_state_x,"Flat",(3.95,9.7),"Monte_Carlo",location=97.5).normalise(),
+#                                 Sampling.Sampler(preprocessing.saturation_state_x,"Flat",(5.06,8.72),"Monte_Carlo",location=92.5).normalise(),
+#                                 Sampling.Sampler(preprocessing.saturation_state_x,"Flat",(4.81,8.73),"Monte_Carlo",location=87.5).normalise(),
 #                                 # Sampling.Sampler(preprocessing.saturation_state_x,"Flat",(5.0,9.2),"Monte_Carlo",location=82.5).normalise(), # Is in the data gap
-#                                 Sampling.Sampler(preprocessing.saturation_state_x,"Flat",(5.10,8.98),"Monte_Carlo",location=77.5).normalise(),
-#                                 Sampling.Sampler(preprocessing.saturation_state_x,"Flat",(5.92,8.77),"Monte_Carlo",location=72.5).normalise(),
-#                                 Sampling.Sampler(preprocessing.saturation_state_x,"Flat",(5.10,8.88),"Monte_Carlo",location=67.5).normalise(),
+#                                 Sampling.Sampler(preprocessing.saturation_state_x,"Flat",(5.1,9.94),"Monte_Carlo",location=77.5).normalise(),
+#                                 Sampling.Sampler(preprocessing.saturation_state_x,"Flat",(5.46,9.81),"Monte_Carlo",location=72.5).normalise(),
+#                                 Sampling.Sampler(preprocessing.saturation_state_x,"Flat",(4.1,9.92),"Monte_Carlo",location=67.5).normalise(),
 #                                 # Sampling.Sampler(preprocessing.saturation_state_x,"Flat",(2.1,9.9),"Monte_Carlo",location=62.5).normalise()
 #                             ]
 
@@ -40,16 +42,16 @@ markov_chain = Sampling.MarkovChain().fromJSON("./data/markov_chain_saturationst
 #                                 # Sampling.Sampler(preprocessing.saturation_state_x,"Flat",(2.1,9.9),"Monte_Carlo",location=62.5).normalise()
 #                             ]
 
-######### Using the min and max of omega for the whole time interval##########
+######## Using the min and max of omega for the whole time interval##########
 saturation_state_constraints =  [
-                                 Sampling.Sampler(preprocessing.saturation_state_x,"Flat",(4.16,9.58),"Monte_Carlo",location=100.5).normalise(),
-                                 Sampling.Sampler(preprocessing.saturation_state_x,"Flat",(4.16,9.58),"Monte_Carlo",location=97.5).normalise(),
-                                 Sampling.Sampler(preprocessing.saturation_state_x,"Flat",(4.16,9.58),"Monte_Carlo",location=92.5).normalise(),
-                                 Sampling.Sampler(preprocessing.saturation_state_x,"Flat",(4.16,9.58),"Monte_Carlo",location=87.5).normalise(),
+                                 Sampling.Sampler(preprocessing.saturation_state_x,"Flat",(3.82,9.92),"Monte_Carlo",location=100.5).normalise(),
+                                 Sampling.Sampler(preprocessing.saturation_state_x,"Flat",(3.82,9.92),"Monte_Carlo",location=97.5).normalise(),
+                                 Sampling.Sampler(preprocessing.saturation_state_x,"Flat",(3.82,9.92),"Monte_Carlo",location=92.5).normalise(),
+                                 Sampling.Sampler(preprocessing.saturation_state_x,"Flat",(3.82,9.92),"Monte_Carlo",location=87.5).normalise(),
                                  # Sampling.Sampler(preprocessing.saturation_state_x,"Flat",(5.0,9.2),"Monte_Carlo",location=82.5).normalise(), # Is in the data gap
-                                 Sampling.Sampler(preprocessing.saturation_state_x,"Flat",(4.16,9.58),"Monte_Carlo",location=77.5).normalise(),
-                                 Sampling.Sampler(preprocessing.saturation_state_x,"Flat",(4.16,9.58),"Monte_Carlo",location=72.5).normalise(),
-                                 Sampling.Sampler(preprocessing.saturation_state_x,"Flat",(4.16,9.58),"Monte_Carlo",location=67.5).normalise(),
+                                 Sampling.Sampler(preprocessing.saturation_state_x,"Flat",(3.82,9.92),"Monte_Carlo",location=77.5).normalise(),
+                                 Sampling.Sampler(preprocessing.saturation_state_x,"Flat",(3.82,9.92),"Monte_Carlo",location=72.5).normalise(),
+                                 Sampling.Sampler(preprocessing.saturation_state_x,"Flat",(3.82,9.92),"Monte_Carlo",location=67.5).normalise(),
                                  # Sampling.Sampler(preprocessing.saturation_state_x,"Flat",(2.1,9.9),"Monte_Carlo",location=62.5).normalise()
                              ]
 
@@ -93,7 +95,31 @@ saturation_state_gp.fromMCMCSamples(markov_chain.accumulate("omega"))
 calcium_gp,magnesium_gp = processCalciumMagnesium.calculateCalciumMagnesium()
 strontium_gp = makeStrontiumGP()
 
-figure_1,axes_1 = pyplot.subplots(nrows=7,sharex=True,figsize=(6,8))
+
+# --------------------------
+# Use Helvetica + 7-pt font
+# --------------------------
+mpl.rcParams["font.family"] = "Helvetica"
+mpl.rcParams["mathtext.fontset"] = "custom"
+mpl.rcParams["mathtext.bf"] = "Helvetica:bold"
+mpl.rcParams["font.size"] = 7
+mpl.rcParams["axes.labelsize"] = 7
+mpl.rcParams["xtick.labelsize"] = 7
+mpl.rcParams["ytick.labelsize"] = 7
+mpl.rcParams["legend.fontsize"] = 7
+mpl.rcParams["figure.titlesize"] = 7
+
+# If Helvetica isn't installed, fallback to Arial:
+mpl.rcParams["font.sans-serif"] = ["Helvetica", "Arial"]
+
+# figure_1,axes_1 = pyplot.subplots(nrows=7,sharex=True,figsize=(6,8))
+figure_1, axes_1 = pyplot.subplots(
+    nrows=7,
+    sharex=True,
+    # figsize=(180/25.4, 215/25.4),  # 180 mm × 215 mm
+    figsize=(88/25.4, 170/25.4),  # 88 mm × 170 mm
+    constrained_layout=True
+)
 
 # d11B4
 # axes_1[0].scatter(preprocessing.interpolation_ages[0],preprocessing.data["d11B4"].to_numpy(),color="green",alpha=0.3,edgecolors="black",marker="D",zorder=1)
@@ -116,7 +142,7 @@ d11B4_gp.plotArea(axis=axes_1[0],group=-1,color="blue",alpha=0.5,zorder=1,set_ax
 d11B4_gp.plotArea(axis=axes_1[0],group=-2,color="blue",alpha=0.5,zorder=1,set_axes=False)
 
 axes_1[0].set_ylim((9,17))
-axes_1[0].set_ylabel("$\\delta^{11}B_{4}$")
+axes_1[0].set_ylabel("$\\delta^{11}B (‰)$")
 
 # Strontium
 # strontium_gp.plotConstraints(color="#e98e42",axis=axes_1[1],fmt="o",zorder=1)
@@ -149,10 +175,9 @@ axes_1[1].scatter(
 )
 
 # Add labels and legend
-axes_1[1].set_ylabel("$^{87}/_{86}$Sr")
+axes_1[1].set_ylabel("$^{87}Sr/^{86}$Sr")
 axes_1[1].legend(
     loc="lower right",  
-    fontsize="x-small",  
     frameon=False       
 )
 
@@ -162,8 +187,8 @@ d11Bsw_gp.plotArea(axis=axes_1[2],group=-1,color="purple",alpha=0.3,zorder=1,set
 d11Bsw_gp.plotSamples(axis=axes_1[2],group=-2,zorder=0, color="#d3d3d3", linewidth=0.2)
 d11Bsw_gp.plotArea(axis=axes_1[2],group=-2,color="purple",alpha=0.3,zorder=1,set_axes=False)
 
-axes_1[2].set_ylabel("$\\delta^{11}B_{sw}$")
-axes_1[2].set_ylim((30,40))
+axes_1[2].set_ylabel("$\\delta^{11}B_{sw} (‰)$")
+axes_1[2].set_ylim((32,40))
 
 # pH
 pH_gp.plotConstraints(axis=axes_1[3],color="black",zorder=1)
@@ -184,7 +209,7 @@ dic_gp.plotSamples(axis=axes_1[4],group=-1,zorder=0, color="#d3d3d3", linewidth=
 dic_gp.plotArea(axis=axes_1[4],group=-2,color="red",alpha=0.3,set_axes=False)
 dic_gp.plotSamples(axis=axes_1[4],group=-2,zorder=0, color="#d3d3d3", linewidth=0.2)
 
-axes_1[4].set_ylabel("DIC")
+axes_1[4].set_ylabel("DIC (µmol/kg)")
 axes_1[4].set_ylim((1000,4000))
 
 ## Saturation state
@@ -200,8 +225,8 @@ locations = numpy.array([100.5, 97.5, 92.5, 87.5, 77.5, 72.5, 67.5])
 # uppers = numpy.array([8.46, 8.7, 9.58, 8.82, 8.98, 8.88, 8.88])
 
 # Using the min and max of omega for the whole time interval
-lowers = numpy.array([4.16, 4.16, 4.16, 4.16, 4.16, 4.16, 4.16])
-uppers = numpy.array([9.58, 9.58, 9.58, 9.58, 9.58, 9.58, 9.58])
+lowers = numpy.array([3.82, 3.82, 3.82, 3.82, 3.82, 3.82, 3.82,])
+uppers = numpy.array([9.95, 9.95, 9.95, 9.95, 9.95, 9.95, 9.95])
 
 # Calculate midpoints and error distances
 midpoints = (lowers + uppers) / 2
@@ -233,27 +258,34 @@ co2_gp.plotSamples(axis=axes_1[6],group=-1,zorder=0, color="#d3d3d3", linewidth=
 co2_gp.plotArea(axis=axes_1[6],group=-2,color="blue",alpha=0.3,set_axes=False)
 co2_gp.plotSamples(axis=axes_1[6],group=-2,zorder=0, color="#d3d3d3", linewidth=0.2)
 
-# for sample in markov_chain.samples: # Iterate through each sample in the Markov chain
-#     co2 = sample.co2 # Extract saturation states from the sample
-#     co2_samples = co2[0] # Extract saturation states at cGENIE ages assuming the second element is the relevant data
+axes_1[6].legend(
+    loc="upper right",
+    frameon=False
+)
 
-# axes_1[6].scatter(
-#     preprocessing.interpolation_ages[0],
-#     co2_samples,
-#     color="darkblue",
-#     marker="D",
-#     zorder=3,
-#     s=30
-# )
-
-
-axes_1[6].set_ylabel("CO$_2$")
+axes_1[6].set_ylabel("CO$_2$ (ppm)")
 axes_1[6].set_ylim((0,3000))
 
 axes_1[-1].set_xlim((101,65))
-axes_1[-1].set_xlabel("Age (Ma)")
+axes_1[-1].set_xlabel("Age (Ma, GTS2020)")
 
-figure_1.savefig("./figures/vetting_min_max_bins_lower_omega_myCa_fixed_100.5Maconst_new.png",dpi=600)
+axes_1[0].text(-0.17, 1, "a)", transform=axes_1[0].transAxes)
+axes_1[1].text(-0.17, 1, "b)", transform=axes_1[1].transAxes)
+axes_1[2].text(-0.17, 1, "c)", transform=axes_1[2].transAxes)
+axes_1[3].text(-0.17, 1, "d)", transform=axes_1[3].transAxes)
+axes_1[4].text(-0.17, 1, "e)", transform=axes_1[4].transAxes)
+axes_1[5].text(-0.17, 1, "f)", transform=axes_1[5].transAxes)
+axes_1[6].text(-0.17, 1, "g)", transform=axes_1[6].transAxes)
+
+for ax in axes_1:
+    for spine in ax.spines.values():
+        spine.set_linewidth(0.5)
+
+figure_1.subplots_adjust(left=0.15)
+for ax in axes_1:
+    ax.yaxis.set_label_coords(-0.17, 0.5)
+    # ax.yaxis.set_label_coords(-0.07, 0.5)
+figure_1.savefig("./figures/Fig3_88x170.pdf", format='pdf', dpi=450)
 
 a = 5
 print("End")
