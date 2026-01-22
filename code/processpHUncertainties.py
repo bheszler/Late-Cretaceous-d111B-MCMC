@@ -1,5 +1,5 @@
 import numpy
-from matplotlib import pyplot
+from matplotlib import pyplot as plt
 import pandas
 from geochemistry_helpers import Sampling,GaussianProcess
 import preprocessing
@@ -11,16 +11,14 @@ import kgen
 number_of_samples = 1000
 boron_data = preprocessing.data
 
-# temperature_calibration = lambda d18O : 15.7 - 4.36*((d18O-(-1))) + 0.12*((d18O-(-1))**2)
-temperature = pandas.read_excel("./data/463_511_planktics_calculations.xlsx",header=0,usecols="A,C,G:J",names=["age","site","habitat","temperature","upper","lower"])
+temperature = pandas.read_excel(io="./data/Table1_raw_data_input.xlsx",header=0,usecols="A,C,J,Q,S,T,U",names=["age","site","habitat","AlCa","temperature","upper","lower"])
 temperature["uncertainty"] = (temperature["upper"]-temperature["lower"])/2
 temperature = temperature.dropna(subset=["age","temperature"])
 temperature = temperature[temperature["habitat"] == "Mixed layer"]
-temperature = temperature[temperature["site"] == 463]
-temperature=temperature["temperature"].values
+# temperature = temperature[temperature["site"] == 463]
+temperature = temperature[temperature["AlCa"] <= 120]
+temperature = temperature["temperature"].to_numpy(dtype=float)
 
-#assumed_temperature = 25.0
-#temperature = [25.0] * len(boron_data)
 pH_uncertainties = []
 for d11B4_prior, temperature_sample in zip(preprocessing.d11B4_priors,temperature):
     d11B4_prior.getSamples(number_of_samples)

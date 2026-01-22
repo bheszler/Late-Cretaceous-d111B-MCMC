@@ -3,13 +3,11 @@ from geochemistry_helpers import Sampling,GaussianProcess
 from processStrontium import makeStrontiumGP
 import numpy,pandas
 import preprocessing,processCalciumMagnesium
-
+from matplotlib.patches import Polygon,Rectangle
 from cbsyst import boron_isotopes,Csys
 from cbsyst.helpers import Bunch
 import kgen
 
-co2_data = pandas.read_excel("./data/alkenone_co2.xlsx",usecols="A:C",names=["age","co2","reference"],header=0,sheet_name="Matlab")
-co2_data = co2_data[co2_data["reference"] != "Witkowski et al. 2018"]
 
 markov_chain = Sampling.MarkovChain().fromJSON("./data/markov_chain_saturationstate.json").burn(10)
 
@@ -35,7 +33,6 @@ strontium_gp = makeStrontiumGP()
 figure_1,axes_1 = pyplot.subplots(nrows=7,sharex=True,figsize=(6,8))
 
 # d11B4
-# axes_1[0].scatter(preprocessing.interpolation_ages[0],preprocessing.data["d11B4"].to_numpy(),color="green",alpha=0.3,edgecolors="black",marker="D",zorder=1)
 axes_1[0].errorbar(
     preprocessing.interpolation_ages[0],  
     preprocessing.data["d11B4"].to_numpy(),  
@@ -58,12 +55,7 @@ axes_1[0].set_ylim((9,17))
 axes_1[0].set_ylabel("$\\delta^{11}B_{4}$")
 
 # Strontium
-# strontium_gp.plotConstraints(color="#e98e42",axis=axes_1[1],fmt="o",zorder=1)
-# strontium_gp.plotMean(color="black",axis=axes_1[1],zorder=2,group=-1)
-# strontium_gp.plotMean(color="black",axis=axes_1[1],zorder=2,group=-2)
-# axes_1[1].set_ylabel("$^{87}/_{86}$Sr")
 
-from matplotlib.patches import Polygon,Rectangle
 
 # Plot the mean and constraints for the strontium Gaussian Process
 # strontium_gp.plotMean(color="black", axis=axes_1[1], zorder=2, group=-1)
@@ -135,14 +127,6 @@ saturation_state_gp.plotSamples(axis=axes_1[5],group=-2,zorder=0, color="#d3d3d3
 axes_1[5].set_ylabel("Saturation\n state")
 axes_1[5].set_ylim((0,15))
 
-# CO2
-unique_references = co2_data["reference"].unique()
-colors = pyplot.cm.tab10.colors
-
-for i, reference in enumerate(unique_references):
-    subset = co2_data[co2_data["reference"] == reference]
-    axes_1[6].scatter(subset["age"], subset["co2"], label=reference, color=colors[i % len(colors)], marker="o", zorder=3, s=7)
-
 
 co2_gp.plotArea(axis=axes_1[6],group=-1,color="blue",alpha=0.3,set_axes=False)
 co2_gp.plotSamples(axis=axes_1[6],group=-1,zorder=0, color="#d3d3d3", linewidth=0.2)
@@ -155,7 +139,7 @@ axes_1[6].set_ylim((0,3000))
 axes_1[-1].set_xlim((101,65))
 axes_1[-1].set_xlabel("Age (Ma)")
 
-figure_1.savefig("./figures/newCa_10000_updated_age_model_new_climsens_constraints_omega_unfiltered_1111reps_kernel(1,20)_smooth_DICtiepoint_final_agemodel.png",dpi=600)
+figure_1.savefig("./figures/plot_all_reps.png",dpi=600)
 
 a = 5
 print("End")

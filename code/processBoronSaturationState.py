@@ -14,19 +14,6 @@ numpy.seterr(all="ignore")
 
 equally_spaced_ages = numpy.arange(101.0,66.0,-0.1)
 
-# Load data from Excel file
-data = pandas.read_excel('./data/463_511_d11B.xlsx')
-
-# Load temperature data from Excel file #####Comment out######
-#temperature_data = pandas.read_excel('./data/463_511_planktics_calculations.xlsx', usecols=["Age", "TEX86 Linear Temp"])
-# Merge temperature data with the main data based on the Age column
-#data = pandas.merge(data, temperature_data, left_on="age", right_on="Age", how="left")# Extract the temperature column
-#temperature = data["TEX86 Linear Temp"].values
-
-# Print the first few rows to verify
-print(data.head())
-
-
 strontium_gp = makeStrontiumGP()
 normalised_strontium_gp = generateNormalisedStrontium()
 
@@ -36,22 +23,9 @@ temperature_constraints = [Sampling.Distribution(preprocessing.temperature_x,"Ga
 temperature_gp,temperature_mean_gp = GaussianProcess().constrain(constraints=temperature_constraints).removeLocalMean(fraction=(1,1))
 temperature_gp = temperature_gp.setKernel("rbf",(5,10),specified_mean=0).query(preprocessing.interpolation_ages).addLocalMean(temperature_mean_gp)
 
-
-# 35 at 65, 45 at 100 ####comment back if other doesn't work####
-#temperature_gradient = (45-35)/(100-65)
-#temperature_intercept = 35-temperature_gradient*65
-#temperature_function = lambda age: temperature_gradient*age+temperature_intercept
-#temperature = [temperature_function(age) for age in preprocessing.interpolation_ages]
-
-# temperature_uncertainty = temperature+1.0
-# temperature_constraints = [Sampling.Distribution(preprocessing.temperature_x,"Gaussian",(temperature,uncertainty),location=location).normalise() for temperature,uncertainty,location in zip(temperature,temperature_uncertainty,preprocessing.data["age"].values,strict=True)]
-# temperature_gp,temperature_mean_gp = GaussianProcess().constrain(constraints=temperature_constraints).removeLocalMean(fraction=(1,1))
-# temperature_gp = temperature_gp.setKernel("rbf",(5,10),specified_mean=0).query(preprocessing.interpolation_ages).addLocalMean(temperature_mean_gp)
-
 calcium_gp,magnesium_gp = processCalciumMagnesium.calculateCalciumMagnesium()
 
 # Hoist out of preprocessing
-# strontium_scaling_prior = preprocessing.strontium_scaling_prior
 d11Bsw_priors = None
 d11Bsw_tiepoint_prior = None
 d11Bsw_scaling_prior = preprocessing.d11Bsw_scaling_prior
@@ -95,7 +69,7 @@ def getInitialSample():
     while True:        
         # Put the constraints into a two stage Gaussian process (removing very long term fluctuations and prescribed smoothness for remainder)
         pH_gp = (GaussianProcess()
-                            .setKernel("rbf",(0.2,2),specified_mean=7.5)
+                            .setKernel("rbf",(0.1,2),specified_mean=7.5)
                             .setQueryLocations(preprocessing.interpolation_ages,bin_edges=preprocessing.pH_x)
                             .query(preprocessing.interpolation_ages))
         
@@ -104,7 +78,7 @@ def getInitialSample():
         pH_gp.getSamples(1,seed=pH_seed)
 
         log_dic_gp = (GaussianProcess()
-                            .setKernel("rbf",(0.2,2),specified_mean=7.6)
+                            .setKernel("rbf",(0.1,2),specified_mean=7.6)
                             .setQueryLocations(preprocessing.interpolation_ages,bin_edges=preprocessing.carbon_x)
                             .query())
         dic_seed = log_dic_gp.generateSeed()
@@ -223,7 +197,7 @@ def iterate(markov_chain,number_of_samples):
 
         # Update pH and dic        
         pH_gp = (GaussianProcess()
-                            .setKernel("rbf",(0.2,2),specified_mean=7.5)
+                            .setKernel("rbf",(0.1,2),specified_mean=7.5)
                             .setQueryLocations(preprocessing.interpolation_ages,bin_edges=preprocessing.pH_x)
                             .query(preprocessing.interpolation_ages))
         
@@ -232,7 +206,7 @@ def iterate(markov_chain,number_of_samples):
         pH_gp.getSamples(1,seed=pH_seed)
 
         log_dic_gp = (GaussianProcess()
-                            .setKernel("rbf",(0.2,2),specified_mean=7.6)
+                            .setKernel("rbf",(0.1,2),specified_mean=7.6)
                             .setQueryLocations(preprocessing.interpolation_ages,bin_edges=preprocessing.carbon_x)
                             .query())
         dic_seed = log_dic_gp.perturbSeed(markov_chain.final("dic_seed"),preprocessing.dic_seed_jitter)
@@ -310,7 +284,7 @@ def iterate(markov_chain,number_of_samples):
             probability_difference = 10**(cumulative_probability-markov_chain.final("probability"))
             r = numpy.random.random(1)[0]
             if r>probability_difference:
-                continue
+                continue #if max in higher than... then continue or set up a prior
 
         calcium_to_store = [calcium*1e3 for calcium in calciums]
         magnesium_to_store = [magnesium*1e3 for magnesium in magnesiums]
