@@ -17,17 +17,17 @@ markov_chain = Sampling.MarkovChain().fromJSON("./data/markov_chain_saturationst
 # Filter samples based on saturation state constraints from cGENIE
 
 saturation_state_constraints =  [
-                                 Sampling.Sampler(preprocessing.saturation_state_x,"Flat",(3.82,9.92),"Monte_Carlo",location=100).normalise(),
-                                 Sampling.Sampler(preprocessing.saturation_state_x,"Flat",(3.82,9.92),"Monte_Carlo",location=97.5).normalise(),
-                                 Sampling.Sampler(preprocessing.saturation_state_x,"Flat",(3.82,9.92),"Monte_Carlo",location=95).normalise(),
-                                 Sampling.Sampler(preprocessing.saturation_state_x,"Flat",(3.82,9.92),"Monte_Carlo",location=92.5).normalise(),
-                                 Sampling.Sampler(preprocessing.saturation_state_x,"Flat",(3.82,9.92),"Monte_Carlo",location=90).normalise(),
-                                 Sampling.Sampler(preprocessing.saturation_state_x,"Flat",(3.82,9.92),"Monte_Carlo",location=87.5).normalise(),
-                                 Sampling.Sampler(preprocessing.saturation_state_x,"Flat",(3.82,9.92),"Monte_Carlo",location=77.5).normalise(),
-                                 Sampling.Sampler(preprocessing.saturation_state_x,"Flat",(3.82,9.92),"Monte_Carlo",location=75).normalise(),
-                                 Sampling.Sampler(preprocessing.saturation_state_x,"Flat",(3.82,9.92),"Monte_Carlo",location=72.5).normalise(),
-                                 Sampling.Sampler(preprocessing.saturation_state_x,"Flat",(3.82,9.92),"Monte_Carlo",location=70).normalise(),
-                                 Sampling.Sampler(preprocessing.saturation_state_x,"Flat",(3.82,9.92),"Monte_Carlo",location=67.5).normalise(),
+                                 Sampling.Sampler(preprocessing.saturation_state_x,"Flat",(3.8,9.96),"Monte_Carlo",location=100).normalise(),
+                                 Sampling.Sampler(preprocessing.saturation_state_x,"Flat",(3.8,9.96),"Monte_Carlo",location=97.5).normalise(),
+                                 Sampling.Sampler(preprocessing.saturation_state_x,"Flat",(3.8,9.96),"Monte_Carlo",location=95).normalise(),
+                                 Sampling.Sampler(preprocessing.saturation_state_x,"Flat",(3.8,9.96),"Monte_Carlo",location=92.5).normalise(),
+                                 Sampling.Sampler(preprocessing.saturation_state_x,"Flat",(3.8,9.96),"Monte_Carlo",location=90).normalise(),
+                                 Sampling.Sampler(preprocessing.saturation_state_x,"Flat",(3.8,9.96),"Monte_Carlo",location=87.5).normalise(),
+                                 Sampling.Sampler(preprocessing.saturation_state_x,"Flat",(3.8,9.96),"Monte_Carlo",location=77.5).normalise(),
+                                 Sampling.Sampler(preprocessing.saturation_state_x,"Flat",(3.8,9.96),"Monte_Carlo",location=75).normalise(),
+                                 Sampling.Sampler(preprocessing.saturation_state_x,"Flat",(3.8,9.96),"Monte_Carlo",location=72.5).normalise(),
+                                 Sampling.Sampler(preprocessing.saturation_state_x,"Flat",(3.8,9.96),"Monte_Carlo",location=70).normalise(),
+                                 Sampling.Sampler(preprocessing.saturation_state_x,"Flat",(3.8,9.96),"Monte_Carlo",location=67.5).normalise(),
                              ]
 
 samples_with_valid_saturation_states = []
@@ -401,7 +401,7 @@ axes_1[8].errorbar(ages_sorted, median_CO2_sorted,
             markersize=6, ecolor = 'lightgrey',linestyle="none", elinewidth=0.8, capsize=2, alpha = 0.8, zorder = 4)
 
 
-figure_1.savefig("./figures/Fig3_10000reps_rbf(0.1,2)_1111reps.pdf", format='pdf', dpi=450)
+figure_1.savefig("./figures/Fig3_11111reps.pdf", format='pdf', dpi=450)
 
 a = 5
 print("End")
