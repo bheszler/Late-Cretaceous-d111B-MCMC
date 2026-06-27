@@ -3,7 +3,6 @@ from matplotlib import pyplot as plt
 import pandas
 from geochemistry_helpers import Sampling,GaussianProcess
 import preprocessing
-
 from cbsyst import boron_isotopes,Csys
 from cbsyst.helpers import Bunch
 import kgen
@@ -15,7 +14,6 @@ temperature = pandas.read_excel(io="./data/Table1_raw_data_input.xlsx",header=0,
 temperature["uncertainty"] = (temperature["upper"]-temperature["lower"])/2
 temperature = temperature.dropna(subset=["age","temperature"])
 temperature = temperature[temperature["habitat"] == "Mixed layer"]
-# temperature = temperature[temperature["site"] == 463]
 temperature = temperature[temperature["AlCa"] <= 120]
 temperature = temperature["temperature"].to_numpy(dtype=float)
 

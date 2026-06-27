@@ -17,17 +17,17 @@ markov_chain = Sampling.MarkovChain().fromJSON("./data/markov_chain_saturationst
 # Filter samples based on saturation state constraints from cGENIE
 
 saturation_state_constraints =  [
-                                 Sampling.Sampler(preprocessing.saturation_state_x,"Flat",(3.8,9.96),"Monte_Carlo",location=100).normalise(),
-                                 Sampling.Sampler(preprocessing.saturation_state_x,"Flat",(3.8,9.96),"Monte_Carlo",location=97.5).normalise(),
-                                 Sampling.Sampler(preprocessing.saturation_state_x,"Flat",(3.8,9.96),"Monte_Carlo",location=95).normalise(),
-                                 Sampling.Sampler(preprocessing.saturation_state_x,"Flat",(3.8,9.96),"Monte_Carlo",location=92.5).normalise(),
-                                 Sampling.Sampler(preprocessing.saturation_state_x,"Flat",(3.8,9.96),"Monte_Carlo",location=90).normalise(),
-                                 Sampling.Sampler(preprocessing.saturation_state_x,"Flat",(3.8,9.96),"Monte_Carlo",location=87.5).normalise(),
-                                 Sampling.Sampler(preprocessing.saturation_state_x,"Flat",(3.8,9.96),"Monte_Carlo",location=77.5).normalise(),
-                                 Sampling.Sampler(preprocessing.saturation_state_x,"Flat",(3.8,9.96),"Monte_Carlo",location=75).normalise(),
-                                 Sampling.Sampler(preprocessing.saturation_state_x,"Flat",(3.8,9.96),"Monte_Carlo",location=72.5).normalise(),
-                                 Sampling.Sampler(preprocessing.saturation_state_x,"Flat",(3.8,9.96),"Monte_Carlo",location=70).normalise(),
-                                 Sampling.Sampler(preprocessing.saturation_state_x,"Flat",(3.8,9.96),"Monte_Carlo",location=67.5).normalise(),
+                                 Sampling.Sampler(preprocessing.saturation_state_x,"Flat",(3.54,9.97),"Monte_Carlo",location=100).normalise(),
+                                 Sampling.Sampler(preprocessing.saturation_state_x,"Flat",(3.54,9.97),"Monte_Carlo",location=97.5).normalise(),
+                                 Sampling.Sampler(preprocessing.saturation_state_x,"Flat",(3.54,9.97),"Monte_Carlo",location=95).normalise(),
+                                 Sampling.Sampler(preprocessing.saturation_state_x,"Flat",(3.54,9.97),"Monte_Carlo",location=92.5).normalise(),
+                                 Sampling.Sampler(preprocessing.saturation_state_x,"Flat",(3.54,9.97),"Monte_Carlo",location=90).normalise(),
+                                 Sampling.Sampler(preprocessing.saturation_state_x,"Flat",(3.54,9.97),"Monte_Carlo",location=87.5).normalise(),
+                                 Sampling.Sampler(preprocessing.saturation_state_x,"Flat",(3.54,9.97),"Monte_Carlo",location=77.5).normalise(),
+                                 Sampling.Sampler(preprocessing.saturation_state_x,"Flat",(3.54,9.97),"Monte_Carlo",location=75).normalise(),
+                                 Sampling.Sampler(preprocessing.saturation_state_x,"Flat",(3.54,9.97),"Monte_Carlo",location=72.5).normalise(),
+                                 Sampling.Sampler(preprocessing.saturation_state_x,"Flat",(3.54,9.97),"Monte_Carlo",location=70).normalise(),
+                                 Sampling.Sampler(preprocessing.saturation_state_x,"Flat",(3.54,9.97),"Monte_Carlo",location=67.5).normalise(),
                              ]
 
 samples_with_valid_saturation_states = []
@@ -277,8 +277,8 @@ axes_1[6].set_ylim((1000,4000))
 
 locations = numpy.array([100, 97.5, 95, 92.5, 90, 87.5, 77.5, 75, 72.5, 70, 67.5, 65])
 
-lowers = numpy.array([3.82, 3.82, 3.82, 3.82, 3.82, 3.82, 3.82, 3.82, 3.82, 3.82, 3.82, 3.82])
-uppers = numpy.array([9.95, 9.95, 9.95, 9.95, 9.95, 9.95, 9.95, 9.95, 9.95, 9.95, 9.95, 9.95])
+lowers = numpy.array([3.54, 3.54, 3.54, 3.54, 3.54, 3.54, 3.54, 3.54, 3.54, 3.54, 3.54, 3.54])
+uppers = numpy.array([9.97, 9.97, 9.97, 9.97, 9.97, 9.97, 9.97, 9.97, 9.97, 9.97, 9.97, 9.97])
 
 
 midpoints = (lowers + uppers) / 2
@@ -401,7 +401,7 @@ axes_1[8].errorbar(ages_sorted, median_CO2_sorted,
             markersize=6, ecolor = 'lightgrey',linestyle="none", elinewidth=0.8, capsize=2, alpha = 0.8, zorder = 4)
 
 
-figure_1.savefig("./figures/Fig3_11111reps.pdf", format='pdf', dpi=450)
+figure_1.savefig("./figures/Fig3_1111reps.pdf", format='pdf', dpi=450)
 
 a = 5
 print("End")

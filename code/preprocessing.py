@@ -17,10 +17,8 @@ def calculate_d11BT_maximum(d11B4,epsilonB):
 def importData(name=None):
     import pandas
     if name.lower()=="boron":
-        # data = pandas.read_excel("./data/463_511_d11B.xlsx",header=0,usecols="A:H",names=["sample","site","age","d11B_foram","d11B_foram_uncertainty","species","habitat", "AlCa"])
         data = pandas.read_excel("./data/Table1_raw_data_input.xlsx",header=0,usecols="A:C,H,J,K,L,Q",names=["age","sample","site","species","habitat","d11B_foram","d11B_foram_uncertainty", "AlCa"])
         data = data[data["habitat"] == "Mixed layer"]
-        # data = data[data["site"] == 463]
         data = data[data["AlCa"] <= 120]
         a = 5
     elif name.lower()=="strontium":
@@ -31,10 +29,8 @@ def importData(name=None):
         magnesium_data = pandas.read_excel("./data/magnesium_combined_metrics.xlsx",header=0,sheet_name="Magnesium_Metrics",usecols="A:D",names=["age","magnesium","magnesium_low","magnesium_high"])
         data = pandas.merge(calcium_data,magnesium_data,on="age")
         data = data[(data["age"]>=50) & (data["age"]<=150)]
-        #data = pandas.read_excel("./Data/Input/Boundary_Conditions.xlsx",header=1,usecols="A,D,E,F,G,H,I",names=["age","calcium","calcium_low","calcium_high","magnesium","magnesium_low","magnesium_high"],sheet_name="Seawater_Relevant")
         a = 5
     elif name.lower()=="temperature":
-        # data = pandas.read_excel("./data/463_511_d11B.xlsx",header=0,usecols="C,B,G,I,J,K,H",names=["age","site","habitat","temperature","upper","lower","AlCa"])
         data = pandas.read_excel(io="./data/Table1_raw_data_input.xlsx",header=0,usecols="A,C,J,Q,S,T,U",names=["age","site","habitat","AlCa","temperature","upper","lower"])
         data["uncertainty"] = (data["upper"]-data["lower"])/2
         data = data.dropna(subset=["age","temperature"])
@@ -107,37 +103,37 @@ carbon_logx = numpy.arange(-50,50,0.01)
 d11B_x = numpy.arange(-50,100,0.1)
 saturation_state_x = numpy.arange(-100,1000,0.01)
 epsilon_x = numpy.arange(10,50,0.01)
-number_of_samples = 1111
+number_of_samples = 11111 # Number of reps
 
 tiepoint_dic_edges = [1800,2300] # after Henehan et al. 2019
 
 # Define priors for DIC and pH after cGENIE
 
 dic_priors = [
-                            Sampling.Sampler(carbon_x,"Flat",(1870,3219),"Monte_Carlo",location=100).normalise(),
-                            Sampling.Sampler(carbon_x,"Flat",(1696,3194),"Monte_Carlo",location=97.5).normalise(),
-                            Sampling.Sampler(carbon_x,"Flat",(1528,2444),"Monte_Carlo",location=95).normalise(),
-                            Sampling.Sampler(carbon_x,"Flat",(1528,2437),"Monte_Carlo",location=92.5).normalise(),
-                            Sampling.Sampler(carbon_x,"Flat",(1406,2444),"Monte_Carlo",location=90).normalise(),
-                            Sampling.Sampler(carbon_x,"Flat",(941,2444),"Monte_Carlo",location=87.5).normalise(), 
-                            Sampling.Sampler(carbon_x,"Flat",(1459,3846),"Monte_Carlo",location=77.5).normalise(),
-                            Sampling.Sampler(carbon_x,"Flat",(1466,3844),"Monte_Carlo",location=75).normalise(),
-                            Sampling.Sampler(carbon_x,"Flat",(1472,3812),"Monte_Carlo",location=72.5).normalise(),
-                            Sampling.Sampler(carbon_x,"Flat",(1472,3812),"Monte_Carlo",location=70).normalise(),
-                            Sampling.Sampler(carbon_x,"Flat",(1469,3812),"Monte_Carlo",location=67.5).normalise(),
+                            Sampling.Sampler(carbon_x,"Flat",(1258,3238),"Monte_Carlo",location=100).normalise(),
+                            Sampling.Sampler(carbon_x,"Flat",(1111,3238),"Monte_Carlo",location=97.5).normalise(),
+                            Sampling.Sampler(carbon_x,"Flat",(1103,3249),"Monte_Carlo",location=95).normalise(),
+                            Sampling.Sampler(carbon_x,"Flat",(1018,3243),"Monte_Carlo",location=92.5).normalise(),
+                            Sampling.Sampler(carbon_x,"Flat",(1003,2988),"Monte_Carlo",location=90).normalise(),
+                            Sampling.Sampler(carbon_x,"Flat",(1003,3249),"Monte_Carlo",location=87.5).normalise(), 
+                            Sampling.Sampler(carbon_x,"Flat",(1451,3841),"Monte_Carlo",location=77.5).normalise(),
+                            Sampling.Sampler(carbon_x,"Flat",(1451,3824),"Monte_Carlo",location=75).normalise(),
+                            Sampling.Sampler(carbon_x,"Flat",(1451,3823),"Monte_Carlo",location=72.5).normalise(),
+                            Sampling.Sampler(carbon_x,"Flat",(1505,3823),"Monte_Carlo",location=70).normalise(),
+                            Sampling.Sampler(carbon_x,"Flat",(1451,3826),"Monte_Carlo",location=67.5).normalise(),
                             ]
 pH_priors = [
-                        Sampling.Distribution(pH_x,"Flat",(7.3,7.79),location=100).normalise(),
-                        Sampling.Distribution(pH_x,"Flat",(7.27,7.74),location=97.5).normalise(),
-                        Sampling.Distribution(pH_x,"Flat",(7.23,7.65),location=95).normalise(),
-                        Sampling.Distribution(pH_x,"Flat",(7.22,7.63),location=92.5).normalise(),
-                        Sampling.Distribution(pH_x,"Flat",(7.2,7.65),location=90).normalise(),
-                        Sampling.Distribution(pH_x,"Flat",(7.21,7.88),location=87.5).normalise(),
-                        Sampling.Distribution(pH_x,"Flat",(7.51,8.19),location=77.5).normalise(),
-                        Sampling.Distribution(pH_x,"Flat",(7.58,8.19),location=75).normalise(),
-                        Sampling.Distribution(pH_x,"Flat",(7.59,8.19),location=72.5).normalise(),
-                        Sampling.Distribution(pH_x,"Flat",(7.72,8.19),location=70).normalise(),
-                        Sampling.Distribution(pH_x,"Flat",(7.66,8.19),location=67.5).normalise(),
+                        Sampling.Distribution(pH_x,"Flat",(7.311,8.105),location=100).normalise(),
+                        Sampling.Distribution(pH_x,"Flat",(7.277,8.026),location=97.5).normalise(),
+                        Sampling.Distribution(pH_x,"Flat",(7.239,7.978),location=95).normalise(),
+                        Sampling.Distribution(pH_x,"Flat",(7.169,7.932),location=92.5).normalise(),
+                        Sampling.Distribution(pH_x,"Flat",(7.169,7.904),location=90).normalise(),
+                        Sampling.Distribution(pH_x,"Flat",(7.180,7.995),location=87.5).normalise(),
+                        Sampling.Distribution(pH_x,"Flat",(7.512,8.209),location=77.5).normalise(),
+                        Sampling.Distribution(pH_x,"Flat",(7.587,8.209),location=75).normalise(),
+                        Sampling.Distribution(pH_x,"Flat",(7.584,8.209),location=72.5).normalise(),
+                        Sampling.Distribution(pH_x,"Flat",(7.726,8.209),location=70).normalise(),
+                        Sampling.Distribution(pH_x,"Flat",(7.595,8.209),location=67.5).normalise(),
                         ]
 
 dic_prior_locations = [prior.location for prior in dic_priors]

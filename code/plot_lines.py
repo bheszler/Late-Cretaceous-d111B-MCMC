@@ -56,7 +56,6 @@ axes_1[0].set_ylabel("$\\delta^{11}B_{4}$")
 
 # Strontium
 
-
 # Plot the mean and constraints for the strontium Gaussian Process
 # strontium_gp.plotMean(color="black", axis=axes_1[1], zorder=2, group=-1)
 # strontium_gp.plotMean(color="black", axis=axes_1[1], zorder=2, group=-2)
@@ -65,10 +64,9 @@ strontium_gp.plotConstraints(color="#e98e42", axis=axes_1[1], fmt="o", zorder=1)
 # Load the strontium data
 strontium_data = preprocessing.getData("strontium")
 
-# Filter the data to include only rows where "reference" is "This Study"
 this_study_data = strontium_data[strontium_data["reference"] == "This Study"]
 
-# Plot the points where "reference" is "This Study"
+# Plot the points from This Study
 axes_1[1].scatter(
     this_study_data["age"],
     this_study_data["strontium"],
@@ -139,7 +137,7 @@ axes_1[6].set_ylim((0,3000))
 axes_1[-1].set_xlim((101,65))
 axes_1[-1].set_xlabel("Age (Ma)")
 
-figure_1.savefig("./figures/plot_all_reps.png",dpi=600)
+figure_1.savefig("./figures/plot_all_1111_reps.png",dpi=600)
 
 a = 5
 print("End")
