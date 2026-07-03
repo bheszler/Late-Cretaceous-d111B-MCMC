@@ -19,12 +19,12 @@ def calculateCalciumMagnesium():
 
     ion_x = numpy.arange(0,100.1,0.1)/1e3
 
-    calcium_magnesium = calcium_magnesium.iloc[0::100]
+    calcium_magnesium = calcium_magnesium.iloc[0::50]
 
     calcium_constraints =  [Sampling.Sampler(ion_x,"Gaussian",(calcium,calcium_uncertainty),"Monte_Carlo",location=age).normalise() for age,calcium,calcium_uncertainty in zip(calcium_magnesium["age"].values,calcium_magnesium["calcium"].values,calcium_magnesium["calcium_uncertainty"].values,strict=True) if not numpy.isnan(calcium)]
     magnesium_constraints =  [Sampling.Sampler(ion_x,"Gaussian",(magnesium,magnesium_uncertainty),"Monte_Carlo",location=age).normalise() for age,magnesium,magnesium_uncertainty in zip(calcium_magnesium["age"].values,calcium_magnesium["magnesium"].values,calcium_magnesium["magnesium_uncertainty"].values,strict=True) if not numpy.isnan(magnesium)]
 
-    calcium_gp = GaussianProcess().constrain(calcium_constraints).setKernel("rbf",(1,25)).query(preprocessing.interpolation_ages)
+    calcium_gp = GaussianProcess().constrain(calcium_constraints).setKernel("rbf",(1,20)).query(preprocessing.interpolation_ages)
     magnesium_gp = GaussianProcess().constrain(magnesium_constraints).setKernel("rbf",(1,20)).query(preprocessing.interpolation_ages)
 
     return (calcium_gp,magnesium_gp)

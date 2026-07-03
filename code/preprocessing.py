@@ -105,7 +105,8 @@ saturation_state_x = numpy.arange(-100,1000,0.01)
 epsilon_x = numpy.arange(10,50,0.01)
 number_of_samples = 11111 # Number of reps
 
-tiepoint_dic_edges = [1800,2300] # after Henehan et al. 2019
+# tiepoint_dic_edges = [1800,2300] # after Henehan et al. 2019
+tiepoint_dic_edges = [1451,3826] # after cGENIE latest Maastrichtian
 
 # Define priors for DIC and pH after cGENIE
 
@@ -178,7 +179,7 @@ d11Bsw_scaling_prior = Sampling.Sampler(numpy.arange(-50,50,0.01),"Flat",(-40,40
 d11Bsw_scaling_initial = Sampling.Sampler(numpy.arange(-50,50,0.01),"Flat",(-25.0,25.0),"Monte_Carlo").normalise()
 
 # Fixing tiepoint d11Bsw prior after Henehan et al. 2019
-d11Bsw_tiepoint_initial = Sampling.Sampler(numpy.arange(-50,50,0.01),"Flat",(39.3-0.25,39.3+0.25),"Monte_Carlo").normalise()
+d11Bsw_tiepoint_initial = Sampling.Sampler(numpy.arange(-50,50,0.01),"Flat",(39.3-0.5,39.3+0.5),"Monte_Carlo").normalise()
 
 d11Bsw_scaling_jitter_sampler = Sampling.Sampler(numpy.arange(-10,10,1e-3),"Gaussian",(0,0.5),"Monte_Carlo").normalise()  
 d11Bsw_tiepoint_jitter_sampler = Sampling.Sampler(numpy.arange(-10,10,1e-3),"Gaussian",(0,0.1),"Monte_Carlo").normalise()
